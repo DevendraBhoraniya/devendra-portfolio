@@ -1,0 +1,106 @@
+export default function HeroMachine() {
+  return (
+    <svg className="machine-svg" viewBox="0 0 800 560" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="hmPortal" cx="50%" cy="44%" r="66%">
+          <stop offset="0%" stopColor="#fff7e2" />
+          <stop offset="52%" stopColor="#e8c978" />
+          <stop offset="100%" stopColor="#b66e4a" />
+        </radialGradient>
+        <linearGradient id="hmScreen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#182420" />
+          <stop offset="100%" stopColor="#0c1411" />
+        </linearGradient>
+      </defs>
+
+      <ellipse cx="400" cy="536" rx="312" ry="16" fill="#000" opacity="0.3" />
+      <path d="M54 528h692" fill="none" stroke="#17120f" strokeWidth="4" strokeLinecap="round" />
+
+      {/* tower */}
+      <g>
+        <rect x="628" y="254" width="116" height="228" rx="12" fill="#d9cdb9" stroke="#17120f" strokeWidth="4" />
+        <rect x="646" y="272" width="80" height="9" rx="4.5" fill="#17120f" opacity="0.72" />
+        <rect x="646" y="289" width="80" height="7" rx="3.5" fill="#17120f" opacity="0.22" />
+        <rect x="646" y="303" width="58" height="7" rx="3.5" fill="#17120f" opacity="0.22" />
+        <rect x="646" y="350" width="80" height="32" rx="6" fill="#efe6d6" stroke="#17120f" strokeWidth="3" />
+        <rect x="654" y="360" width="32" height="12" rx="3" fill="#17120f" opacity="0.18" />
+        <circle cx="716" cy="326" r="5" fill="#8fbf6a" stroke="#17120f" strokeWidth="2" />
+        <circle cx="716" cy="343" r="5" fill="#e8c978" stroke="#17120f" strokeWidth="2" />
+        <text x="646" y="420" fontFamily="'JetBrains Mono', monospace" fontSize="9" letterSpacing="1.4" fill="#17120f" opacity="0.5">
+          DEV-01
+        </text>
+        <rect x="646" y="438" width="80" height="24" rx="4" fill="#17120f" opacity="0.07" />
+      </g>
+
+      {/* cactus on the tower */}
+      <g>
+        <rect x="658" y="206" width="34" height="38" rx="9" fill="#7f8f6a" stroke="#17120f" strokeWidth="3" />
+        <rect x="647" y="216" width="13" height="20" rx="6.5" fill="#7f8f6a" stroke="#17120f" strokeWidth="3" />
+        <path d="M647 226h13" stroke="#d9cdb9" strokeWidth="3" />
+        <rect x="650" y="240" width="50" height="14" rx="4" fill="#b66e4a" stroke="#17120f" strokeWidth="3" />
+      </g>
+
+      {/* monitor stand */}
+      <path d="M368 392h64l10 40H358z" fill="#d9cdb9" stroke="#17120f" strokeWidth="4" strokeLinejoin="round" />
+      <rect x="334" y="430" width="132" height="16" rx="8" fill="#d9cdb9" stroke="#17120f" strokeWidth="4" />
+
+      {/* monitor body */}
+      <rect x="252" y="106" width="296" height="290" rx="24" fill="#efe6d6" stroke="#17120f" strokeWidth="4" />
+
+      {/* the inside, revealed when the screen opens */}
+      <rect x="278" y="142" width="244" height="212" rx="10" fill="url(#hmPortal)" />
+      <g className="machine-rings" fill="none" stroke="#fff7e2" strokeWidth="2" opacity="0.75">
+        <circle cx="400" cy="248" r="32" />
+        <circle cx="400" cy="248" r="58" opacity="0.55" />
+        <circle cx="400" cy="248" r="84" opacity="0.3" />
+      </g>
+      <g fill="#fff7e2" opacity="0.9">
+        <path d="M324 178l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" />
+        <path d="M470 296l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" opacity="0.8" />
+      </g>
+
+      {/* screen lid */}
+      <g className="machine-lid">
+        <rect x="278" y="142" width="244" height="212" rx="10" fill="url(#hmScreen)" stroke="#17120f" strokeWidth="4" />
+        <text x="298" y="172" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9">
+          ~/devendra
+        </text>
+        <text x="298" y="194" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#a6aa94" opacity="0.9">
+          &gt; build --fast
+        </text>
+        <text x="298" y="216" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#f4efe7" opacity="0.72">
+          &gt; open /mind
+        </text>
+        <rect className="machine-cursor" x="298" y="228" width="9" height="13" fill="#e8c978" />
+        <path d="M278 158 522 296" stroke="#f4efe7" strokeWidth="26" opacity="0.045" />
+        <rect x="300" y="316" width="64" height="8" rx="4" fill="#e8c978" opacity="0.25" />
+        <rect x="300" y="330" width="104" height="8" rx="4" fill="#a6aa94" opacity="0.18" />
+      </g>
+
+      {/* monitor details */}
+      <circle cx="520" cy="376" r="4" fill="#8fbf6a" stroke="#17120f" strokeWidth="1.5" />
+      <text x="280" y="380" fontFamily="'JetBrains Mono', monospace" fontSize="9" letterSpacing="1.2" fill="#17120f" opacity="0.4">
+        DEVENDRA-01
+      </text>
+
+      {/* keyboard */}
+      <g>
+        <rect x="258" y="470" width="294" height="46" rx="9" fill="#d9cdb9" stroke="#17120f" strokeWidth="4" transform="rotate(-1.5 405 493)" />
+        <g stroke="#17120f" strokeWidth="2" opacity="0.3" strokeLinecap="round" transform="rotate(-1.5 405 493)">
+          <path d="M274 482h262M274 493h262M300 502h210" />
+        </g>
+      </g>
+
+      {/* mouse */}
+      <rect x="576" y="486" width="32" height="42" rx="16" fill="#efe6d6" stroke="#17120f" strokeWidth="4" />
+      <path d="M592 488v10" stroke="#17120f" strokeWidth="2.5" />
+
+      {/* mug */}
+      <g>
+        <path d="M122 470h54v32a18 18 0 0 1-18 18h-18a18 18 0 0 1-18-18z" fill="#b66e4a" stroke="#17120f" strokeWidth="4" />
+        <path d="M176 477h9a14 14 0 0 1 0 28h-9" fill="none" stroke="#17120f" strokeWidth="4" />
+        <path d="M138 460c0-7 7-7 7-14M156 460c0-7 7-7 7-14" fill="none" stroke="#17120f" strokeWidth="3" strokeLinecap="round" opacity="0.45" />
+      </g>
+    </svg>
+  )
+}

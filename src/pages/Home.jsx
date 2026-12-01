@@ -1,0 +1,559 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { site } from '../content/site'
+import { projects } from '../content/projects'
+import { lab } from '../content/lab'
+import Header from '../components/Header'
+import HeroMachine from '../components/HeroMachine'
+import StatusBadge from '../components/StatusBadge'
+import CopyEmail from '../components/CopyEmail'
+import { getLenis } from '../lib/lenis'
+import usePageMeta from '../hooks/usePageMeta'
+import '../home.css'
+
+gsap.registerPlugin(ScrollTrigger)
+
+const slides = [
+  { id: 'hero', label: 'Intro' },
+  { id: 'hello', label: 'Hello' },
+  { id: 'craft', label: 'Craft' },
+  { id: 'beliefs', label: 'Beliefs' },
+  { id: 'work', label: 'Work' },
+  { id: 'lab', label: 'Lab' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' },
+]
+
+const pinQuery = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
+const STEP = 1.18
+
+const tileHost = {
+  'avero-cafe': 'avero.cafe',
+  'gita-gpt': 'gita.os',
+  voxen: 'voxen.ai',
+}
+
+const craft = [
+  {
+    title: 'Frontend first',
+    body: 'React, Next.js, Tailwind and responsive layouts. Interfaces that load fast and hold together on a phone.',
+  },
+  {
+    title: 'Design-aware',
+    body: 'Figma, UI/UX and brand basics. I can take a design from a frame to a working build without losing the details.',
+  },
+  {
+    title: 'Learning in public',
+    body: 'Backend, Python and RAG are developing skills. The experiments are labelled as experiments, not client work.',
+  },
+]
+
+const beliefs = [
+  { title: 'Useful before impressive', body: 'The page has to do its job before it tries to win anything.' },
+  { title: 'Frontend first', body: 'Fast, responsive, accessible. The basics are not a phase.' },
+  { title: 'Say what is real', body: 'Concepts are concepts. Prototypes are prototypes. No invented clients.' },
+]
+
+const facts = [
+  { label: 'Based in', value: 'Ahmedabad, India' },
+  { label: 'Focus', value: 'Frontend and web interfaces' },
+  { label: 'Currently', value: 'Building this site and Voxen' },
+]
+
+const wave = [10, 18, 30, 42, 24, 36, 48, 30, 20, 28, 14, 22]
+
+export default function Home() {
+  usePageMeta(
+    '',
+    'Devendra is a frontend developer in Ahmedabad, building fast, clean websites with React and Next.js.',
+  )
+
+  const [pinned, setPinned] = useState(() => window.matchMedia(pinQuery).matches)
+  const [active, setActive] = useState(0)
+  const scrollRef = useRef(null)
+
+  useEffect(() => {
+    const mq = window.matchMedia(pinQuery)
+    const update = () => setPinned(mq.matches)
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    if (!pinned) return
+    const scroller = scrollRef.current
+    if (!scroller) return
+
+    const ctx = gsap.context(() => {
+      gsap.set('.machine-lid', { svgOrigin: '400 142' })
+
+      gsap
+        .timeline({
+          defaults: { ease: 'power2.out' },
+          scrollTrigger: {
+            trigger: scroller,
+            start: 'top top',
+            end: () => `+=${window.innerHeight * 1.05}`,
+            scrub: 0.45,
+          },
+        })
+        .to('.machine-idea', { opacity: 1, y: -70, scale: 1, rotation: 5, stagger: 0.05, duration: 0.45 }, 0.08)
+        .to('.machine-lid', { scaleY: 0, duration: 0.3, ease: 'power2.inOut' }, 0.18)
+        .to('.machine-idea', { opacity: 0, duration: 0.15 }, 0.44)
+        .to('.float-tag', { opacity: 0, duration: 0.15 }, 0.2)
+        .to('.hero-foot', { opacity: 0, duration: 0.15 }, 0.32)
+        .to('.hero-mid', { y: -60, opacity: 0, duration: 0.3 }, 0.3)
+        .to(
+          '.hero-dive',
+          { scale: 7, y: '-12vh', transformOrigin: '50% 45%', duration: 0.6, ease: 'power2.in' },
+          0.42,
+        )
+        .to('.boot-flash', { opacity: 1, duration: 0.12, ease: 'none' }, 0.86)
+        .to('.boot-flash', { opacity: 0, duration: 0.08, ease: 'none' }, 1.0)
+
+      ScrollTrigger.create({
+        trigger: scroller,
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: self => {
+          const next = Math.min(slides.length - 1, Math.floor(self.progress * slides.length))
+          setActive(current => (current === next ? current : next))
+        },
+      })
+    }, scrollRef)
+
+    return () => ctx.revert()
+  }, [pinned])
+
+  const goToScene = index => {
+    const scroller = scrollRef.current
+    if (!scroller) return
+    if (!pinned) {
+      document.getElementById(`scene-${index}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+    const step = window.innerHeight * STEP
+    const y = index === 0 ? scroller.offsetTop : scroller.offsetTop + index * step + step * 0.35
+    const lenis = getLenis()
+    if (lenis) lenis.scrollTo(y)
+    else window.scrollTo({ top: y, behavior: 'smooth' })
+  }
+
+  const sceneProps = index => {
+    const id = slides[index].id
+    const isActive = !pinned || active === index
+    return {
+      id: `scene-${index}`,
+      className: `scene scene--${id}${isActive ? ' is-active' : ''}`,
+      'aria-hidden': !isActive ? 'true' : undefined,
+      inert: !isActive ? true : undefined,
+    }
+  }
+
+  return (
+    <div className="home">
+      <div className="home-scroll" ref={scrollRef} style={pinned ? { height: `${slides.length * STEP * 100}vh` } : undefined}>
+        <div className={`stage stage--${slides[active].id}`}>
+          <Header variant="stage" />
+          <div className="stars" aria-hidden="true" />
+          <div className="machine-fx" aria-hidden="true">
+            <span className="fx-scan" />
+            <span className="fx-grid" />
+          </div>
+          <div className="vignette" aria-hidden="true" />
+          <div className="boot-flash" aria-hidden="true" />
+          <div className="grain" aria-hidden="true" />
+
+          <div className="scenes">
+            <section {...sceneProps(0)} aria-label="Introduction">
+              <div className="scene-inner hero-scene">
+                <svg className="hero-birds" viewBox="0 0 92 34" aria-hidden="true" focusable="false">
+                  <path
+                    d="M3 12c6-8 12-8 18 0M25 23c5-6 10-6 15 0M58 9c6-8 12-8 18 0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <div className="hero-mid">
+                  <p className="scene-kicker hero-kicker">Inside the computer of</p>
+                  <div className="hero-name-wrap">
+                    <span className="hero-select" aria-hidden="true">
+                      <i className="h h--tl" />
+                      <i className="h h--tr" />
+                      <i className="h h--bl" />
+                      <i className="h h--br" />
+                    </span>
+                    <span className="hero-select-label" aria-hidden="true">
+                      just a developer
+                    </span>
+                    <h1 className="hero-name">Devendra</h1>
+                    <span className="hero-cursor" aria-hidden="true">
+                      <svg viewBox="0 0 22 24">
+                        <path
+                          d="M2 2 L2 20 L7 15.5 L10.5 22.5 L13.5 21 L10 14 L17 14 Z"
+                          fill="#e8c978"
+                          stroke="#17120f"
+                          strokeWidth="1.5"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      <b>you</b>
+                    </span>
+                    <em className="hero-dim" aria-hidden="true">
+                      1440 × 900
+                    </em>
+                  </div>
+                </div>
+
+                <div className="hero-words" aria-hidden="true">
+                  <span>Building</span>
+                  <span>for the web</span>
+                </div>
+
+                <div className="hero-art" aria-hidden="true">
+                  <div className="hero-dive">
+                    <span className="hero-blob" />
+                    <span className="float-tag">devendra.os · v1.0</span>
+                    <HeroMachine />
+                    <span className="machine-idea idea-a">&lt;/&gt;</span>
+                    <span className="machine-idea idea-b">✦</span>
+                    <span className="machine-idea idea-c" />
+                    <span className="machine-idea idea-d">⌘</span>
+                  </div>
+                </div>
+
+                <div className="hero-foot">
+                  <span className="scroll-hint">
+                    Scroll to boot up <i />
+                  </span>
+                  <span>Frontend developer · Ahmedabad, India</span>
+                </div>
+              </div>
+            </section>
+
+            <section {...sceneProps(1)} aria-label="Hello">
+              <div className="scene-inner hello-scene">
+                <p className="scene-kicker">~/hello</p>
+                <p className="boot-line" aria-hidden="true">
+                  <b>devendra@portfolio</b>
+                  <span>~ % ./boot --enter</span>
+                  <i />
+                </p>
+                <h2 className="hello-title">
+                  <span className="hello-hi">Hi, I&apos;m</span>
+                  <span className="hello-name">
+                    Devendra<span className="hello-dot">.</span>
+                  </span>
+                </h2>
+                <svg className="hello-squiggle" viewBox="0 0 420 30" aria-hidden="true">
+                  <path
+                    d="M5 18 Q40 4 75 16 T145 15 T215 15 T285 14 T355 13 T415 12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <div className="hello-foot">
+                  <p className="hello-lede">
+                    I build websites that load fast, read clearly and feel considered. Frontend is the strongest
+                    part of what I do; the rest is labelled honestly.
+                  </p>
+                  <p className="hello-note">
+                    {site.location}
+                    <br />
+                    {site.availability}
+                  </p>
+                </div>
+                <span className="doodle doodle--a" aria-hidden="true">
+                  ✦
+                </span>
+                <span className="doodle doodle--b" aria-hidden="true">
+                  ✳
+                </span>
+              </div>
+            </section>
+
+            <section {...sceneProps(2)} aria-label="What I do">
+              <div className="scene-inner craft-scene">
+                <p className="scene-kicker">~/craft</p>
+                <div className="craft-head">
+                  <p className="craft-small">I build</p>
+                  <h2 className="mega craft-word">
+                    interfaces<span className="craft-dot">.</span>
+                  </h2>
+                </div>
+                <div className="craft-body">
+                  <div className="craft-kit" aria-hidden="true">
+                    <div className="kit-card">
+                      <span className="kit-tag">Card / Default</span>
+                      <span className="kit-bar kit-bar--a" />
+                      <span className="kit-bar kit-bar--b" />
+                      <span className="kit-bar kit-bar--c" />
+                      <span className="kit-btn">Continue building</span>
+                    </div>
+                    <div className="kit-swatches">
+                      <i className="sw sw--clay" />
+                      <i className="sw sw--butter" />
+                      <i className="sw sw--sage" />
+                      <i className="sw sw--paper" />
+                      <i className="sw sw--ink" />
+                    </div>
+                  </div>
+                  <ul className="craft-list">
+                    {craft.map((item, index) => (
+                      <li key={item.title} className="craft-item">
+                        <span className="craft-index">0{index + 1}</span>
+                        <div>
+                          <h3>{item.title}</h3>
+                          <p>{item.body}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <p className="scene-caption">
+                  Tokens become components. Components become products. Products become something a team can keep
+                  building on.
+                </p>
+              </div>
+            </section>
+
+            <section {...sceneProps(3)} aria-label="What I believe">
+              <div className="scene-inner beliefs-scene">
+                <p className="scene-kicker">~/beliefs</p>
+                <h2 className="belief-statement">
+                  A website should do its job
+                  <br />
+                  before it tries to <em>win an award.</em>
+                </h2>
+                <div className="belief-row">
+                  {beliefs.map(item => (
+                    <div key={item.title}>
+                      <h3>{item.title}</h3>
+                      <p>{item.body}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="belief-mega" aria-hidden="true">
+                  No filler.
+                </p>
+              </div>
+            </section>
+
+            <section {...sceneProps(4)} aria-label="Selected work">
+              <div className="scene-inner work-scene">
+                <p className="scene-kicker">~/work</p>
+                <div className="work-scene-head">
+                  <h2 className="mega work-word">Selected work.</h2>
+                  <Link className="scene-link" to="/work">
+                    All work <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
+                <div className="work-tiles">
+                  {projects.map(project => (
+                    <Link key={project.slug} className="work-tile" to={`/work/${project.slug}`}>
+                      <div className={`work-tile-cover work-tile-cover--${project.slug}`}>
+                        <div className="tile-window">
+                          <div className="tile-bar">
+                            <i />
+                            <i />
+                            <i />
+                            <span>{tileHost[project.slug]}</span>
+                          </div>
+                          <div className="tile-screen">
+                            {project.slug === 'avero-cafe' && (
+                              <>
+                                <span className="tile-sun" />
+                                <span className="tile-avero">
+                                  avero<span>.</span>
+                                </span>
+                                <span className="tile-avero-tag">a little slower feels good</span>
+                                <svg className="tile-cup" viewBox="0 0 80 70">
+                                  <path
+                                    d="M14 24h40v18a16 16 0 0 1-16 16H30a16 16 0 0 1-16-16z"
+                                    fill="#b66e4a"
+                                    stroke="#17120f"
+                                    strokeWidth="3"
+                                  />
+                                  <path d="M54 28h7a10 10 0 0 1 0 20h-7" fill="none" stroke="#17120f" strokeWidth="3" />
+                                  <path
+                                    d="M24 16c0-6 6-6 6-12M38 16c0-6 6-6 6-12"
+                                    fill="none"
+                                    stroke="#17120f"
+                                    strokeWidth="2.5"
+                                    strokeLinecap="round"
+                                    opacity="0.5"
+                                  />
+                                  <ellipse cx="34" cy="63" rx="26" ry="4" fill="#17120f" opacity="0.18" />
+                                </svg>
+                              </>
+                            )}
+                            {project.slug === 'gita-gpt' && (
+                              <>
+                                <span className="tile-gita-orb" />
+                                <span className="tile-gita-word">Gita</span>
+                                <span className="tile-gita-chip">GPT</span>
+                              </>
+                            )}
+                            {project.slug === 'voxen' && (
+                              <>
+                                <span className="tile-voxen-word">VOXEN</span>
+                                <span className="tile-wave">
+                                  {wave.map((height, index) => (
+                                    <i key={index} style={{ height }} />
+                                  ))}
+                                </span>
+                                <span className="tile-voxen-tag">local-first voice</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                        <StatusBadge status={project.status} />
+                      </div>
+                      <div className="work-tile-meta">
+                        <span>{project.type}</span>
+                        <span>{project.scope}</span>
+                      </div>
+                      <h3>{project.title}</h3>
+                      <p>{project.summary}</p>
+                    </Link>
+                  ))}
+                </div>
+                <p className="scene-caption">
+                  Concepts and prototypes, labelled by what they actually are.
+                </p>
+              </div>
+            </section>
+
+            <section {...sceneProps(5)} aria-label="Lab">
+              <div className="scene-inner lab-scene">
+                <p className="scene-kicker">~/lab</p>
+                <div className="work-scene-head">
+                  <h2 className="mega work-word">The lab.</h2>
+                  <Link className="scene-link" to="/lab">
+                    Open the lab <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
+                <div className="lab-rows">
+                  {lab.map((item, index) => (
+                    <div className="lab-row" key={item.title}>
+                      <span className="lab-index">0{index + 1}</span>
+                      <h3>{item.title}</h3>
+                      <p>{item.summary}</p>
+                      <StatusBadge status={item.status} />
+                    </div>
+                  ))}
+                </div>
+                <p className="scene-caption">
+                  Experiments and learning, with the status stated. Some work, some are still ideas.
+                </p>
+              </div>
+            </section>
+
+            <section {...sceneProps(6)} aria-label="About">
+              <div className="scene-inner about-scene">
+                <p className="scene-kicker">~/about</p>
+                <h2 className="about-statement">
+                  Frontend first.
+                  <br />
+                  <em>Honest about the rest.</em>
+                </h2>
+                <div className="about-cols">
+                  <p>
+                    I am a frontend-focused web developer based in Ahmedabad. I work with JavaScript, React,
+                    Next.js and Tailwind CSS, and I use Figma for the design side.
+                  </p>
+                  <p>
+                    Alongside website work, I experiment with RAG, automation and AI assistants. Backend, Python and
+                    AI engineering are developing skills — this site says what is finished and what is still in
+                    progress.
+                  </p>
+                </div>
+                <div className="about-foot">
+                  <dl className="fact-row">
+                    {facts.map(fact => (
+                      <div key={fact.label}>
+                        <dt>{fact.label}</dt>
+                        <dd>{fact.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Link className="scene-link" to="/about">
+                    More about me <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
+              </div>
+            </section>
+
+            <section {...sceneProps(7)} aria-label="Contact">
+              <div className="scene-inner contact-scene">
+                <p className="scene-kicker">~/contact</p>
+                <h2 className="contact-mega">
+                  Let&apos;s <em>talk.</em>
+                </h2>
+                <div className="contact-body">
+                  <div>
+                    <p className="contact-lede">
+                      Open to freelance projects and junior frontend roles. If you have a website that needs to
+                      work, or a product that needs a frontend, send a note.
+                    </p>
+                    <CopyEmail large />
+                    <div className="contact-links">
+                      {site.links.github && (
+                        <a href={site.links.github} target="_blank" rel="noreferrer">
+                          GitHub ↗
+                        </a>
+                      )}
+                      {site.links.linkedin && (
+                        <a href={site.links.linkedin} target="_blank" rel="noreferrer">
+                          LinkedIn ↗
+                        </a>
+                      )}
+                      {site.links.resume && (
+                        <a href={site.links.resume} target="_blank" rel="noreferrer">
+                          Resume ↗
+                        </a>
+                      )}
+                      <Link to="/contact">More ways to reach me →</Link>
+                    </div>
+                  </div>
+                  <div className="contact-aside">
+                    <p>{site.location}</p>
+                    <p>{site.availability}</p>
+                    <p className="contact-built">Designed and built by Devendra.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <nav className="scene-rail" aria-label="Scenes" data-active={slides[active].label}>
+            <ol>
+              {slides.map((slide, index) => (
+                <li key={slide.id}>
+                  <button
+                    type="button"
+                    className={active === index ? 'is-active' : undefined}
+                    aria-current={active === index ? 'true' : undefined}
+                    onClick={() => goToScene(index)}
+                  >
+                    <span className="rail-label">{slide.label}</span>
+                    <span className="rail-dot" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <span className="rail-line" aria-hidden="true">
+              <i style={{ transform: `scaleX(${(active + 1) / slides.length})` }} />
+            </span>
+          </nav>
+        </div>
+      </div>
+    </div>
+  )
+}

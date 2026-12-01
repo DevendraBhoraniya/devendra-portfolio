@@ -1,0 +1,30 @@
+# Logs
+logs
+*.log
+
+# Reference material (large, not part of the build)
+*.mp4
+*.svg.bak
+refracne_site_motion.mp4
+nesilnoble_com_refrance*.svg
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
