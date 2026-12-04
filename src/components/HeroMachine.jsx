@@ -4,8 +4,9 @@ export default function HeroMachine() {
       <defs>
         <radialGradient id="hmPortal" cx="50%" cy="44%" r="66%">
           <stop offset="0%" stopColor="#fff7e2" />
-          <stop offset="52%" stopColor="#e8c978" />
-          <stop offset="100%" stopColor="#b66e4a" />
+          <stop offset="46%" stopColor="#e8c978" />
+          <stop offset="76%" stopColor="#a6aa94" />
+          <stop offset="100%" stopColor="#5c6a50" />
         </radialGradient>
         <linearGradient id="hmScreen" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#182420" />

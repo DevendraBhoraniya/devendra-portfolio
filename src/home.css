@@ -178,7 +178,7 @@
   z-index: 25;
   opacity: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 48%, #fff8e6 0%, #e8c978 42%, #b66e4a 100%);
+  background: radial-gradient(circle at 50% 48%, #fff8e6 0%, #e8c978 24%, #a6aa94 56%, #5c6a50 80%, #121c18 100%);
 }
 
 .scenes {

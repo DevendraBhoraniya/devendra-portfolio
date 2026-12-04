@@ -95,23 +95,25 @@ export default function Home() {
           scrollTrigger: {
             trigger: scroller,
             start: 'top top',
-            end: () => `+=${window.innerHeight * 1.05}`,
+            end: () => `+=${window.innerHeight * 1.35}`,
             scrub: 0.45,
           },
         })
         .to('.machine-idea', { opacity: 1, y: -70, scale: 1, rotation: 5, stagger: 0.05, duration: 0.45 }, 0.08)
         .to('.machine-lid', { scaleY: 0, duration: 0.3, ease: 'power2.inOut' }, 0.18)
-        .to('.machine-idea', { opacity: 0, duration: 0.15 }, 0.44)
+        .to('.machine-idea', { opacity: 0, duration: 0.15, ease: 'power1.in' }, 0.44)
         .to('.float-tag', { opacity: 0, duration: 0.15 }, 0.2)
         .to('.hero-foot', { opacity: 0, duration: 0.15 }, 0.32)
-        .to('.hero-mid', { y: -60, opacity: 0, duration: 0.3 }, 0.3)
+        .to('.hero-mid', { y: -60, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0.3)
         .to(
           '.hero-dive',
-          { scale: 7, y: '-12vh', transformOrigin: '50% 45%', duration: 0.6, ease: 'power2.in' },
-          0.42,
+          { scale: 7, y: '-12vh', transformOrigin: '50% 45%', duration: 0.62, ease: 'power2.in' },
+          0.4,
         )
-        .to('.boot-flash', { opacity: 1, duration: 0.12, ease: 'none' }, 0.86)
-        .to('.boot-flash', { opacity: 0, duration: 0.08, ease: 'none' }, 1.0)
+        // flash covers the hero→hello background swap; it holds full until the scene
+        // has changed, then eases out into the hello green
+        .to('.boot-flash', { opacity: 1, duration: 0.16, ease: 'power2.out' }, 0.74)
+        .to('.boot-flash', { opacity: 0, duration: 0.18, ease: 'power1.inOut' }, 1.06)
 
       ScrollTrigger.create({
         trigger: scroller,
