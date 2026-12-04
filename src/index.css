@@ -1248,7 +1248,7 @@ main {
 .scene.is-active .hero-words,
 .scene.is-active .hello-squiggle,
 .scene.is-active .belief-row,
-.scene.is-active .work-tiles,
+.scene.is-active .work-body,
 .scene.is-active .lab-rows,
 .scene.is-active .about-cols,
 .scene.is-active .contact-body,
@@ -1575,7 +1575,10 @@ main {
   }
 
   .belief-statement {
+    align-self: stretch;
+    max-width: none;
     font-size: clamp(30px, 8vw, 48px);
+    text-align: left;
   }
 
   .belief-row {
@@ -1588,31 +1591,49 @@ main {
   }
 
   .belief-mega {
+    align-self: stretch;
     margin-top: 26px;
     font-size: clamp(48px, 15vw, 96px);
     text-align: left;
   }
 
-  .work-scene-head {
-    align-items: flex-end;
+  .belief-strike {
+    top: 56%;
+    left: 0;
+    width: 100%;
   }
 
   .work-word {
     font-size: clamp(40px, 11.5vw, 68px);
   }
 
-  .work-tiles {
-    display: flex;
-    gap: 14px;
-    margin-inline: calc(var(--edge) * -1);
+  .work-body {
+    display: block;
+    margin-top: 18px;
+  }
+
+  .work-copy {
+    margin-top: 10px;
+  }
+
+  .work-intro::before {
+    display: none;
+  }
+
+  .work-rail {
+    margin: 18px calc(var(--edge) * -1) 0;
     padding: 0 var(--edge) 8px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
 
-  .work-tiles::-webkit-scrollbar {
+  .work-rail::-webkit-scrollbar {
     display: none;
+  }
+
+  .work-row {
+    gap: 14px;
   }
 
   .work-tile {

@@ -62,7 +62,11 @@ const facts = [
   { label: 'Currently', value: 'Building this site and Voxen' },
 ]
 
+const tools = ['React', 'Next.js', 'JavaScript', 'Tailwind CSS', 'Figma', 'GSAP', 'Python', 'Git']
+
 const wave = [10, 18, 30, 42, 24, 36, 48, 30, 20, 28, 14, 22]
+
+const rings = [124, 98, 77, 60, 47, 37, 29, 22, 17]
 
 export default function Home() {
   usePageMeta(
@@ -112,10 +116,28 @@ export default function Home() {
           { scale: 7, y: '-12vh', transformOrigin: '50% 45%', duration: 0.62, ease: 'power2.in' },
           0.4,
         )
-        // flash covers the hero→hello background swap; it holds full until the scene
-        // has changed, then eases out into the hello green
-        .to('.boot-flash', { opacity: 1, duration: 0.16, ease: 'power2.out' }, 0.74)
-        .to('.boot-flash', { opacity: 0, duration: 0.18, ease: 'power1.inOut' }, 1.06)
+        // the flash peaks over the dive and clears just before Hello becomes the
+        // active scene, so the new section never sits under a white veil
+        .to('.boot-flash', { opacity: 1, duration: 0.16, ease: 'power2.out' }, 0.7)
+        .to('.boot-flash', { opacity: 0, duration: 0.06, ease: 'power1.inOut' }, 0.9)
+
+      // The work rail drifts sideways while its scene is on screen, so the
+      // cards pass the camera instead of sitting in a static grid.
+      const workRail = document.querySelector('.work-rail')
+      const workRow = document.querySelector('.work-row')
+      if (workRail && workRow) {
+        gsap.to(workRow, {
+          x: () => -Math.max(0, workRow.scrollWidth - workRail.clientWidth + 24),
+          ease: 'power1.inOut',
+          scrollTrigger: {
+            trigger: scroller,
+            start: () => `top+=${window.innerHeight * 4 * (STEP - 0.125)} top`,
+            end: () => `top+=${window.innerHeight * 5 * (STEP - 0.125)} top`,
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          },
+        })
+      }
 
       ScrollTrigger.create({
         trigger: scroller,
@@ -150,6 +172,31 @@ export default function Home() {
       return
     }
 
+    // Concentric rings carry the dive through the screen into the hello scene,
+    // and close the loop on the way back out to contact.
+    const tunnel = stage.querySelectorAll('.tunnel i')
+    if (tunnel.length) {
+      gsap.killTweensOf(tunnel)
+      if (active === 1 || active === 7) {
+        gsap.fromTo(
+          tunnel,
+          { scale: 0.12, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 0.55,
+            duration: 0.7,
+            ease: 'power2.out',
+            stagger: 0.02,
+            onComplete: () => {
+              gsap.to(tunnel, { scale: 7, opacity: 0, duration: 1.1, ease: 'power2.in', stagger: 0.015 })
+            },
+          },
+        )
+      } else {
+        gsap.set(tunnel, { opacity: 0 })
+      }
+    }
+
     gsap.killTweensOf(from)
     gsap.set(from, { opacity: 1 })
     gsap.to(from, { opacity: 0, scale: 1.12, y: -30, duration: 0.5, ease: 'power2.in' })
@@ -166,7 +213,14 @@ export default function Home() {
       gsap.fromTo(
         chars,
         { opacity: 0, yPercent: 80, rotate: () => gsap.utils.random(-12, 12) },
-        { opacity: 1, yPercent: 0, rotate: 0, duration: 0.95, ease: 'expo.out', stagger: 0.02 },
+        {
+          opacity: 1,
+          yPercent: () => gsap.utils.random(-2, 2),
+          rotate: () => gsap.utils.random(-2, 2),
+          duration: () => gsap.utils.random(0.85, 1.05),
+          ease: 'expo.out',
+          stagger: 0.022,
+        },
       )
     }
 
@@ -198,7 +252,10 @@ export default function Home() {
   // inline transforms that would hide the stacked sections.
   useEffect(() => {
     if (pinned) return
-    const nodes = [document.querySelector('.stage'), ...document.querySelectorAll('.scene, .char')]
+    const nodes = [
+      document.querySelector('.stage'),
+      ...document.querySelectorAll('.scene, .char, .tunnel i, .work-row'),
+    ]
     const live = nodes.filter(Boolean)
     gsap.killTweensOf(live)
     gsap.set(live, { clearProps: 'all' })
@@ -238,6 +295,11 @@ export default function Home() {
           <div className="machine-fx" aria-hidden="true">
             <span className="fx-scan" />
             <span className="fx-grid" />
+          </div>
+          <div className="tunnel" aria-hidden="true">
+            {rings.map(size => (
+              <i key={size} style={{ width: `${size}vmax`, height: `${size}vmax` }} />
+            ))}
           </div>
           <div className="vignette" aria-hidden="true" />
           <div className="boot-flash" aria-hidden="true" />
@@ -410,6 +472,20 @@ export default function Home() {
                   <br />
                   before it tries to <em>win an award.</em>
                 </h2>
+                <p className="belief-mega" aria-hidden="true">
+                  <SplitText text="No filler." />
+                  <svg className="belief-strike" viewBox="0 0 400 24" preserveAspectRatio="none">
+                    <path
+                      d="M4 15 C 60 6, 120 8, 176 13 S 292 18, 396 8"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      pathLength="1"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </svg>
+                </p>
                 <div className="belief-row">
                   {beliefs.map(item => (
                     <div key={item.title}>
@@ -418,25 +494,25 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
-                <p className="belief-mega" aria-hidden="true">
-                  <SplitText text="No filler." />
-                </p>
               </div>
             </section>
 
             <section {...sceneProps(4)} aria-label="Selected work">
               <div className="scene-inner work-scene">
                 <p className="scene-kicker">~/work</p>
-                <div className="work-scene-head">
-                  <h2 className="mega work-word" aria-label="Selected work.">
-                    <SplitText text="Selected work." />
-                  </h2>
-                  <Link className="scene-link" to="/work">
-                    All work <span aria-hidden="true">↗</span>
-                  </Link>
-                </div>
-                <div className="work-tiles">
-                  {projects.map(project => (
+                <div className="work-body">
+                  <div className="work-intro">
+                    <h2 className="mega work-word" aria-label="Selected work.">
+                      <SplitText text="Selected work." />
+                    </h2>
+                    <p className="work-copy">Concepts and prototypes, labelled by what they actually are.</p>
+                    <Link className="scene-link" to="/work">
+                      All work <span aria-hidden="true">↗</span>
+                    </Link>
+                  </div>
+                  <div className="work-rail">
+                    <div className="work-row">
+                      {projects.map(project => (
                     <Link key={project.slug} className="work-tile" to={`/work/${project.slug}`}>
                       <div className={`work-tile-cover work-tile-cover--${project.slug}`}>
                         <div className="tile-window">
@@ -503,11 +579,10 @@ export default function Home() {
                       <h3>{project.title}</h3>
                       <p>{project.summary}</p>
                     </Link>
-                  ))}
+                      ))}
+                    </div>
+                  </div>
                 </div>
-                <p className="scene-caption">
-                  Concepts and prototypes, labelled by what they actually are.
-                </p>
               </div>
             </section>
 
@@ -557,6 +632,11 @@ export default function Home() {
                     progress.
                   </p>
                 </div>
+                <ul className="about-tags" aria-label="Tools and skills">
+                  {tools.map(tool => (
+                    <li key={tool}>{tool}</li>
+                  ))}
+                </ul>
                 <div className="about-foot">
                   <dl className="fact-row">
                     {facts.map(fact => (

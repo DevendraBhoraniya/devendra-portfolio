@@ -172,6 +172,28 @@
   mask-image: radial-gradient(80% 70% at 50% 50%, #000 25%, transparent 100%);
 }
 
+.tunnel {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tunnel i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border: 1px solid color-mix(in srgb, var(--fg) 26%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.12);
+}
+
+.tunnel i:nth-child(3n) {
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
 .boot-flash {
   position: absolute;
   inset: 0;
@@ -935,17 +957,59 @@
 }
 
 .belief-statement {
+  align-self: center;
+  max-width: 24ch;
   margin-top: clamp(8px, 1.6vh, 18px);
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(34px, 5.2vw, 80px);
+  font-size: clamp(32px, 4.6vw, 74px);
   line-height: 1.02;
   letter-spacing: -0.03em;
+  text-align: center;
 }
 
 .belief-statement em {
   color: var(--accent);
   font-style: italic;
+}
+
+.belief-mega {
+  position: relative;
+  align-self: center;
+  margin-top: clamp(6px, 1.4vh, 16px);
+  font-family: var(--font-mega);
+  font-size: clamp(64px, 13vw, 190px);
+  line-height: 0.8;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.belief-strike {
+  position: absolute;
+  top: 52%;
+  left: 27%;
+  width: 70%;
+  height: 0.14em;
+  color: var(--accent);
+  overflow: visible;
+  pointer-events: none;
+  transform: rotate(-3deg);
+}
+
+.home--pinned .scene.is-active .belief-strike path {
+  animation: drawStrike 700ms var(--ease-out) 420ms both;
+}
+
+@keyframes drawStrike {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
 }
 
 .belief-row {
@@ -955,6 +1019,7 @@
   margin-top: clamp(18px, 3.6vh, 40px);
   padding-top: 16px;
   border-top: 1px solid var(--hair);
+  text-align: left;
 }
 
 .belief-row h3 {
@@ -973,20 +1038,9 @@
   color: var(--muted);
 }
 
-.belief-mega {
-  margin-top: auto;
-  font-family: var(--font-mega);
-  font-size: clamp(52px, 10.5vw, 158px);
-  line-height: 0.8;
-  text-align: right;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
 /* ---------- Work scene ---------- */
 .work-scene {
   justify-content: center;
-  padding-top: clamp(94px, 12vh, 122px);
 }
 
 .work-scene-head {
@@ -998,18 +1052,70 @@
 }
 
 .work-word {
-  font-size: clamp(44px, 7.8vw, 112px);
+  font-size: clamp(52px, 6.4vw, 104px);
 }
 
-.work-tiles {
+.work-body {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(12px, 1.8vw, 26px);
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.75fr);
+  gap: clamp(24px, 3.4vw, 56px);
+  align-items: center;
+  min-height: 0;
+}
+
+.work-intro {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(12px, 1.8vh, 20px);
+}
+
+/* cards slide under this column, so they fade into the section colour rather
+   than being cut off at a hard edge */
+.work-intro::before {
+  content: '';
+  position: absolute;
+  inset: -24px -80px -24px -40px;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    var(--scene-bg) 0 35%,
+    color-mix(in srgb, var(--scene-bg) 86%, transparent) 55%,
+    color-mix(in srgb, var(--scene-bg) 38%, transparent) 82%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.work-copy {
+  max-width: 30ch;
+  font-size: clamp(12.5px, 1.1vw, 14.5px);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.work-rail {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  margin-right: calc(var(--edge) * -1);
+  padding: 10px 0;
+  overflow: visible;
+}
+
+.work-row {
+  display: flex;
+  gap: clamp(14px, 1.6vw, 24px);
+  width: max-content;
 }
 
 .work-tile {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
+  width: clamp(340px, 38vw, 620px);
   padding: 9px 9px 15px;
   border-radius: 13px;
   background: var(--card);
@@ -1024,7 +1130,7 @@
 
 .work-tile-cover {
   position: relative;
-  height: clamp(160px, 23vh, 232px);
+  height: clamp(200px, 30vh, 330px);
   overflow: hidden;
   border-radius: 8px;
   background: #e3d9c9;
@@ -1316,6 +1422,24 @@
   max-width: 42ch;
   font-size: clamp(12.5px, 1.15vw, 15px);
   line-height: 1.6;
+  color: var(--muted);
+}
+
+.about-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: clamp(14px, 2.4vh, 24px);
+}
+
+.about-tags li {
+  padding: 5px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
