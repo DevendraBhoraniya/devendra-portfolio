@@ -6,10 +6,10 @@ export const site = {
   availability: 'Open to freelance and junior roles',
   availabilityShort: 'Open to work',
   // Add your details here. Empty values are hidden across the site.
-  email: '',
+  email: 'bhoraniyadevendra@gmail.com',
   links: {
-    github: '',
-    linkedin: '',
+    github: 'https://github.com/DevendraBhoraniya',
+    linkedin: 'https://www.linkedin.com/in/devendra-bhoraniya/',
     resume: '',
   },
   intro:
