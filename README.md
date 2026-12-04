@@ -50,6 +50,7 @@ Avero Café is a **concept project** — never claim client work, invented metri
 - Fixed rounded "stage" frame with 8 scenes (Intro → Hello → Craft → Beliefs → Work → Lab → About → Contact).
 - Hero is a hand-drawn SVG CRT computer whose screen lid opens on scroll; the camera then dives into the screen.
 - Per-scene color palettes live in `src/home.css`.
+- Desktop scene changes zoom through: the outgoing scene scales past the camera, the incoming one settles forward, and display headlines assemble per letter.
 - Mobile and `prefers-reduced-motion` fall back to a stacked, non-animated layout with all content visible.
 
 ## Deploy

@@ -207,6 +207,24 @@
   pointer-events: auto;
 }
 
+/* Desktop stage: GSAP owns the scene transform/opacity, so no CSS transitions,
+   and an exiting scene must stay visible while it zooms out. */
+.home--pinned .scene {
+  transition: none;
+  visibility: visible;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.char {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  will-change: transform, opacity;
+}
+
 .scene-inner {
   position: relative;
   display: flex;
@@ -305,10 +323,11 @@
 
 .hero-name {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(46px, min(11.6vw, 19.5vh), 200px);
-  line-height: 0.86;
-  letter-spacing: -0.045em;
+  font-weight: 300;
+  font-size: clamp(44px, min(11.2vw, 19.5vh), 200px);
+  line-height: 0.9;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
 }
 
 .hero-select {
@@ -408,11 +427,12 @@
   z-index: 1;
   display: flex;
   justify-content: space-between;
-  width: min(78%, 1040px);
+  width: min(82%, 1040px);
   margin: clamp(-2px, -0.4vh, 0px) auto 0;
-  font-family: var(--font-mega);
-  font-size: clamp(18px, 2.8vw, 46px);
-  letter-spacing: 0.05em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(13px, 1.55vw, 26px);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -1342,7 +1362,7 @@
   text-transform: uppercase;
 }
 
-.contact-mega em {
+.contact-mega .contact-talk {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 400;

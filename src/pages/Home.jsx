@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -7,11 +7,11 @@ import { projects } from '../content/projects'
 import { lab } from '../content/lab'
 import Header from '../components/Header'
 import HeroMachine from '../components/HeroMachine'
+import SplitText from '../components/SplitText'
 import StatusBadge from '../components/StatusBadge'
 import CopyEmail from '../components/CopyEmail'
 import { getLenis } from '../lib/lenis'
 import usePageMeta from '../hooks/usePageMeta'
-import '../home.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -73,6 +73,8 @@ export default function Home() {
   const [pinned, setPinned] = useState(() => window.matchMedia(pinQuery).matches)
   const [active, setActive] = useState(0)
   const scrollRef = useRef(null)
+  const prevActive = useRef(0)
+  const bgRef = useRef(null)
 
   useEffect(() => {
     const mq = window.matchMedia(pinQuery)
@@ -129,6 +131,79 @@ export default function Home() {
     return () => ctx.revert()
   }, [pinned])
 
+  // Scene motion: the outgoing scene zooms past the camera, the incoming one
+  // settles forward from below, and its display letters swing in one by one.
+  // The stage colour eases between palettes instead of snapping.
+  useLayoutEffect(() => {
+    if (!pinned) return
+    const stage = document.querySelector('.stage')
+    const to = document.getElementById(`scene-${active}`)
+    const from = document.getElementById(`scene-${prevActive.current}`)
+    prevActive.current = active
+    if (!stage || !to) return
+
+    const nextBg = getComputedStyle(stage).getPropertyValue('--scene-bg').trim()
+
+    // First render / resize across the breakpoint: nothing is moving, just sync.
+    if (!from || from === to) {
+      bgRef.current = nextBg
+      return
+    }
+
+    gsap.killTweensOf(from)
+    gsap.set(from, { opacity: 1 })
+    gsap.to(from, { opacity: 0, scale: 1.12, y: -30, duration: 0.5, ease: 'power2.in' })
+
+    gsap.killTweensOf(to)
+    gsap.fromTo(
+      to,
+      { opacity: 0, scale: 0.94, y: 42 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: 'expo.out' },
+    )
+
+    const chars = to.querySelectorAll('.char')
+    if (chars.length) {
+      gsap.fromTo(
+        chars,
+        { opacity: 0, yPercent: 80, rotate: () => gsap.utils.random(-12, 12) },
+        { opacity: 1, yPercent: 0, rotate: 0, duration: 0.95, ease: 'expo.out', stagger: 0.02 },
+      )
+    }
+
+    if (nextBg) {
+      // Read the live colour before killing, so an interrupted fade continues
+      // from where it is rather than jumping. When idle, start from the
+      // previous palette for a clean crossfade.
+      const fromBg = stage.style.backgroundColor
+        ? getComputedStyle(stage).backgroundColor
+        : bgRef.current || getComputedStyle(stage).backgroundColor
+      bgRef.current = nextBg
+      gsap.killTweensOf(stage)
+      const clearBg = () => stage.style.removeProperty('background-color')
+      gsap.fromTo(
+        stage,
+        { backgroundColor: fromBg },
+        {
+          backgroundColor: nextBg,
+          duration: 0.7,
+          ease: 'power2.inOut',
+          onComplete: clearBg,
+          onInterrupt: clearBg,
+        },
+      )
+    }
+  }, [active, pinned])
+
+  // Leaving the pinned stage (resize down, reduced motion) must not keep GSAP
+  // inline transforms that would hide the stacked sections.
+  useEffect(() => {
+    if (pinned) return
+    const nodes = [document.querySelector('.stage'), ...document.querySelectorAll('.scene, .char')]
+    const live = nodes.filter(Boolean)
+    gsap.killTweensOf(live)
+    gsap.set(live, { clearProps: 'all' })
+  }, [pinned])
+
   const goToScene = index => {
     const scroller = scrollRef.current
     if (!scroller) return
@@ -155,7 +230,7 @@ export default function Home() {
   }
 
   return (
-    <div className="home">
+    <div className={pinned ? 'home home--pinned' : 'home'}>
       <div className="home-scroll" ref={scrollRef} style={pinned ? { height: `${slides.length * STEP * 100}vh` } : undefined}>
         <div className={`stage stage--${slides[active].id}`}>
           <Header variant="stage" />
@@ -245,10 +320,11 @@ export default function Home() {
                   <span>~ % ./boot --enter</span>
                   <i />
                 </p>
-                <h2 className="hello-title">
+                <h2 className="hello-title" aria-label="Hi, I'm Devendra.">
                   <span className="hello-hi">Hi, I&apos;m</span>
                   <span className="hello-name">
-                    Devendra<span className="hello-dot">.</span>
+                    <SplitText text="Devendra" />
+                    <SplitText className="hello-dot" text="." />
                   </span>
                 </h2>
                 <svg className="hello-squiggle" viewBox="0 0 420 30" aria-hidden="true">
@@ -285,8 +361,9 @@ export default function Home() {
                 <p className="scene-kicker">~/craft</p>
                 <div className="craft-head">
                   <p className="craft-small">I build</p>
-                  <h2 className="mega craft-word">
-                    interfaces<span className="craft-dot">.</span>
+                  <h2 className="mega craft-word" aria-label="Interfaces.">
+                    <SplitText text="interfaces" />
+                    <SplitText className="craft-dot" text="." />
                   </h2>
                 </div>
                 <div className="craft-body">
@@ -342,7 +419,7 @@ export default function Home() {
                   ))}
                 </div>
                 <p className="belief-mega" aria-hidden="true">
-                  No filler.
+                  <SplitText text="No filler." />
                 </p>
               </div>
             </section>
@@ -351,7 +428,9 @@ export default function Home() {
               <div className="scene-inner work-scene">
                 <p className="scene-kicker">~/work</p>
                 <div className="work-scene-head">
-                  <h2 className="mega work-word">Selected work.</h2>
+                  <h2 className="mega work-word" aria-label="Selected work.">
+                    <SplitText text="Selected work." />
+                  </h2>
                   <Link className="scene-link" to="/work">
                     All work <span aria-hidden="true">↗</span>
                   </Link>
@@ -436,7 +515,9 @@ export default function Home() {
               <div className="scene-inner lab-scene">
                 <p className="scene-kicker">~/lab</p>
                 <div className="work-scene-head">
-                  <h2 className="mega work-word">The lab.</h2>
+                  <h2 className="mega work-word" aria-label="The lab.">
+                    <SplitText text="The lab." />
+                  </h2>
                   <Link className="scene-link" to="/lab">
                     Open the lab <span aria-hidden="true">↗</span>
                   </Link>
@@ -495,8 +576,9 @@ export default function Home() {
             <section {...sceneProps(7)} aria-label="Contact">
               <div className="scene-inner contact-scene">
                 <p className="scene-kicker">~/contact</p>
-                <h2 className="contact-mega">
-                  Let&apos;s <em>talk.</em>
+                <h2 className="contact-mega" aria-label="Let's talk.">
+                  <SplitText text="Let's " />
+                  <SplitText className="contact-talk" text="talk." />
                 </h2>
                 <div className="contact-body">
                   <div>
