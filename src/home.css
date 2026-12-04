@@ -200,7 +200,8 @@
   z-index: 25;
   opacity: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 48%, #fff8e6 0%, #e8c978 24%, #a6aa94 56%, #5c6a50 80%, #121c18 100%);
+  /* Hello page background color throughout — no white/cream flash */
+  background: radial-gradient(circle at 50% 48%, #121c18 0%, #121c18 100%);
 }
 
 .scenes {

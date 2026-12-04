@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { TextPlugin } from 'gsap/TextPlugin'
 import { site } from '../content/site'
 import { projects } from '../content/projects'
 import { lab } from '../content/lab'
@@ -14,7 +15,7 @@ import { getLenis } from '../lib/lenis'
 import usePageMeta from '../hooks/usePageMeta'
 import { slides, SLIDE_COUNT } from '../constants'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(ScrollTrigger, TextPlugin)
 
 const pinQuery = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
 const STEP = 1.18
@@ -123,10 +124,53 @@ export default function Home() {
       })
       bodyScrollTriggerRef.current = bodyScrollTrigger
 
+      // Initial state setup (before any timelines)
       gsap.set('.machine-lid', { svgOrigin: '400 142' })
+      gsap.set('.machine-boot', { opacity: 1 })
+      gsap.set('.machine-screen', { opacity: 0 })
+      gsap.set('.machine-lid', { opacity: 0, scaleY: 1 })
 
       const tunnel = document.querySelectorAll('.tunnel i')
+      const stageEl = document.querySelector('.stage')
+      const svgEl = document.querySelector('.machine-svg')
+      const selectEl = document.querySelector('.hero-select')
+      const _nameEl = document.querySelector('.hero-name')
 
+      gsap.set(selectEl, { attr: { inset: '-8px -8px' } })
+
+      // ========== BOOT SEQUENCE (non-scrubbed, plays once on scroll) ==========
+      const _bootTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: scroller,
+          start: 'top top',
+          end: () => `+=${window.innerHeight * 0.6}`,
+          toggleActions: 'play none none none',
+        },
+        defaults: { ease: 'power2.out' },
+      })
+      // Boot lines appear one by one
+      .to('.boot-line', { opacity: 1, y: 0, stagger: 0.08, duration: 0.4, ease: 'power2.out' }, 0)
+      // Boot cursor blinks
+      .to('.boot-cursor', { opacity: 0, duration: 0.5, repeat: 3, yoyo: true, ease: 'power1.inOut' }, 0.3)
+      // Boot fades out, portal screen fades in
+      .to('.machine-boot', { opacity: 0, duration: 0.4, ease: 'power2.inOut' }, 0.5)
+      .to('.machine-screen', { opacity: 1, duration: 0.4, ease: 'power2.inOut' }, 0.5)
+      // Portal rings pulse
+      .to('.machine-rings circle', { opacity: 0.8, stagger: 0.08, duration: 0.3, repeat: 1, yoyo: true, ease: 'power1.inOut' }, 0.5)
+      // Lid opens to reveal prompt
+      .to('.machine-lid', { opacity: 1, scaleY: 1, duration: 0.5, ease: 'power2.inOut' }, 0.8)
+      // Figma select outline animates to wrap the name
+      .to(selectEl, {
+        attr: { inset: '-8px -12px' },
+        duration: 0.4,
+        ease: 'power2.out',
+      }, 0.8)
+      // Typing animation on the last prompt line
+      .to('.typed-text', { text: 'open /mind', duration: 0.8, ease: 'none' }, 1.0)
+      // Prompt cursor blinks
+      .to('.prompt-cursor', { opacity: 0, duration: 0.5, repeat: -1, yoyo: true, ease: 'power1.inOut' }, 1.0)
+
+      // ========== DIVE/TRANSITION (scrubbed, syncs with scroll) ==========
       gsap
         .timeline({
           defaults: { ease: 'power2.out' },
@@ -137,32 +181,38 @@ export default function Home() {
             scrub: 0.45,
           },
         })
-        .to('.machine-idea', { opacity: 1, y: -70, scale: 1, rotation: 5, stagger: 0.05, duration: 0.45 }, 0.08)
-        .to('.machine-lid', { scaleY: 0, duration: 0.3, ease: 'power2.inOut' }, 0.18)
-        .to('.machine-idea', { opacity: 0, duration: 0.15, ease: 'power1.in' }, 0.44)
-        .to('.float-tag', { opacity: 0, duration: 0.15 }, 0.2)
-        .to('.hero-foot', { opacity: 0, duration: 0.15 }, 0.32)
-        .to('.hero-mid', { y: -60, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0.3)
-        .to(
-          '.hero-dive',
-          { scale: 7, y: '-12vh', transformOrigin: '50% 45%', duration: 0.62, ease: 'power2.in' },
-          0.4,
-        )
-        // Tunnel rings expand during the dive, peaking as the boot flash hits
+        // Tunnel rings expand during the dive (0.30 - 0.55)
         .to(
           tunnel,
-          { scale: 1, opacity: 0.55, stagger: 0.02, duration: 0.5, ease: 'power2.out' },
-          0.45,
+          { scale: 1, opacity: 0.55, stagger: 0.02, duration: 0.25, ease: 'power2.out' },
+          0.30,
         )
-        // the flash peaks over the dive and clears just before Hello becomes the
-        // active scene, so the new section never sits under a white veil
-        .to('.boot-flash', { opacity: 1, duration: 0.16, ease: 'power2.out' }, 0.7)
-        .to('.boot-flash', { opacity: 0, duration: 0.06, ease: 'power1.inOut' }, 0.9)
-        // Tunnel rings continue expanding and fade out after flash
+        // Portal color shifts to hello green (0.50 - 0.65)
+        .to(
+          stageEl,
+          { backgroundColor: '#121c18', duration: 0.15, ease: 'power2.inOut' },
+          0.50,
+        )
+        .to(
+          svgEl,
+          {
+            '--hm-portal-0': '#121c18',
+            '--hm-portal-46': '#121c18',
+            '--hm-portal-76': '#121c18',
+            '--hm-portal-100': '#121c18',
+            duration: 0.15,
+            ease: 'power2.inOut',
+          },
+          0.50,
+        )
+        // Subtle hello-color veil during transition peak (0.55 - 0.65)
+        .to('.boot-flash', { opacity: 0.2, duration: 0.1, ease: 'power2.out' }, 0.55)
+        .to('.boot-flash', { opacity: 0, duration: 0.1, ease: 'power1.inOut' }, 0.65)
+        // Tunnel rings continue expanding and fade out after dive (0.70 - 0.95)
         .to(
           tunnel,
-          { scale: 7, opacity: 0, stagger: 0.015, duration: 0.8, ease: 'power2.in' },
-          0.85,
+          { scale: 7, opacity: 0, stagger: 0.015, duration: 0.25, ease: 'power2.in' },
+          0.70,
         )
 
       // The work rail drifts sideways while its scene is on screen (scene index 4),
@@ -282,26 +332,32 @@ export default function Home() {
     }
 
     if (nextBg) {
-      // Read the live colour before killing, so an interrupted fade continues
-      // from where it is rather than jumping. When idle, start from the
-      // previous palette for a clean crossfade.
-      const fromBg = stage.style.backgroundColor
-        ? getComputedStyle(stage).backgroundColor
-        : bgRef.current || getComputedStyle(stage).backgroundColor
-      bgRef.current = nextBg
-      gsap.killTweensOf(stage)
-      const clearBg = () => stage.style.removeProperty('background-color')
-      gsap.fromTo(
-        stage,
-        { backgroundColor: fromBg },
-        {
-          backgroundColor: nextBg,
-          duration: MOTION.bg,
-          ease: MOTION.bgEase,
-          onComplete: clearBg,
-          onInterrupt: clearBg,
-        },
-      )
+      // Skip background crossfade for hello (active === 1) — already done in hero timeline
+      if (active !== 1) {
+        // Read the live colour before killing, so an interrupted fade continues
+        // from where it is rather than jumping. When idle, start from the
+        // previous palette for a clean crossfade.
+        const fromBg = stage.style.backgroundColor
+          ? getComputedStyle(stage).backgroundColor
+          : bgRef.current || getComputedStyle(stage).backgroundColor
+        bgRef.current = nextBg
+        gsap.killTweensOf(stage)
+        const clearBg = () => stage.style.removeProperty('background-color')
+        gsap.fromTo(
+          stage,
+          { backgroundColor: fromBg },
+          {
+            backgroundColor: nextBg,
+            duration: MOTION.bg,
+            ease: MOTION.bgEase,
+            onComplete: clearBg,
+            onInterrupt: clearBg,
+          },
+        )
+      } else {
+        // For hello, just sync the ref since crossfade happened during hero timeline
+        bgRef.current = nextBg
+      }
     }
 
     // Beliefs scene: draw the "No filler." strike when it becomes active.

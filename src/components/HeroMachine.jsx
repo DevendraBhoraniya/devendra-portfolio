@@ -1,16 +1,26 @@
 export default function HeroMachine() {
   return (
-    <svg className="machine-svg" viewBox="0 0 800 560" aria-hidden="true" focusable="false">
+    <svg className="machine-svg" viewBox="0 0 800 560" aria-hidden="true" focusable="false"
+         style={{
+           '--hm-portal-0': '#fff7e2',
+           '--hm-portal-46': 'var(--butter)',
+           '--hm-portal-76': 'var(--sage)',
+           '--hm-portal-100': 'var(--olive)',
+         }}>
       <defs>
         <radialGradient id="hmPortal" cx="50%" cy="44%" r="66%">
-          <stop offset="0%" stopColor="#fff7e2" />
-          <stop offset="46%" stopColor="var(--butter)" />
-          <stop offset="76%" stopColor="var(--sage)" />
-          <stop offset="100%" stopColor="var(--olive)" />
+          <stop offset="0%" stopColor="var(--hm-portal-0, #fff7e2)" />
+          <stop offset="46%" stopColor="var(--hm-portal-46, var(--butter))" />
+          <stop offset="76%" stopColor="var(--hm-portal-76, var(--sage))" />
+          <stop offset="100%" stopColor="var(--hm-portal-100, var(--olive))" />
         </radialGradient>
         <linearGradient id="hmScreen" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#182420" />
           <stop offset="100%" stopColor="#0c1411" />
+        </linearGradient>
+        <linearGradient id="hmBoot" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0a0d0a" />
+          <stop offset="100%" stopColor="#0f140f" />
         </linearGradient>
       </defs>
 
@@ -48,31 +58,62 @@ export default function HeroMachine() {
       {/* monitor body */}
       <rect x="252" y="106" width="296" height="290" rx="24" fill="#efe6d6" stroke="#17120f" strokeWidth="4" />
 
-      {/* the inside, revealed when the screen opens */}
-      <rect x="278" y="142" width="244" height="212" rx="10" fill="url(#hmPortal)" />
-      <g className="machine-rings" fill="none" stroke="#fff7e2" strokeWidth="2" opacity="0.75">
-        <circle cx="400" cy="248" r="32" />
-        <circle cx="400" cy="248" r="58" opacity="0.55" />
-        <circle cx="400" cy="248" r="84" opacity="0.3" />
-      </g>
-      <g fill="#fff7e2" opacity="0.9">
-        <path d="M324 178l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" />
-        <path d="M470 296l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" opacity="0.8" />
+      {/* Boot screen - shown first, then hidden */}
+      <g className="machine-boot" style={{ opacity: 1 }}>
+        <rect x="278" y="142" width="244" height="212" rx="10" fill="url(#hmBoot)" stroke="#17120f" strokeWidth="4" />
+        <text x="298" y="172" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.9" className="boot-line">
+          BIOS v2.4.1 - devendra.os
+        </text>
+        <text x="298" y="188" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.9" className="boot-line">
+          Memory: 16384KB OK
+        </text>
+        <text x="298" y="204" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.9" className="boot-line">
+          CPU: Intel i7-9700K @ 3.60GHz
+        </text>
+        <text x="298" y="220" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9" className="boot-line">
+          &gt; Loading devendra.os...
+        </text>
+        <text x="298" y="236" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.7" className="boot-line">
+          [OK] Filesystem mounted
+        </text>
+        <text x="298" y="252" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.7" className="boot-line">
+          [OK] Network interface up
+        </text>
+        <text x="298" y="268" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9" className="boot-line">
+          &gt; Welcome, devendra
+        </text>
+        <rect className="machine-cursor boot-cursor" x="298" y="284" width="9" height="13" fill="#e8c978" />
       </g>
 
-      {/* screen lid */}
-      <g className="machine-lid">
+      {/* Screen content - revealed after boot */}
+      <g className="machine-screen" style={{ opacity: 0 }}>
+        <rect x="278" y="142" width="244" height="212" rx="10" fill="url(#hmPortal)" />
+        <g className="machine-rings" fill="none" stroke="#fff7e2" strokeWidth="2" opacity="0.75">
+          <circle cx="400" cy="248" r="32" />
+          <circle cx="400" cy="248" r="58" opacity="0.55" />
+          <circle cx="400" cy="248" r="84" opacity="0.3" />
+        </g>
+        <g fill="#fff7e2" opacity="0.9">
+          <path d="M324 178l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" />
+          <path d="M470 296l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" opacity="0.8" />
+        </g>
+      </g>
+
+      {/* Interactive prompt screen - shown after lid opens */}
+      <g className="machine-lid" style={{ opacity: 0 }}>
         <rect x="278" y="142" width="244" height="212" rx="10" fill="url(#hmScreen)" stroke="#17120f" strokeWidth="4" />
-        <text x="298" y="172" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9">
+        <text x="298" y="172" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9" className="prompt-line">
           ~/devendra
         </text>
-        <text x="298" y="194" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#a6aa94" opacity="0.9">
+        <text x="298" y="194" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#a6aa94" opacity="0.9" className="prompt-line">
           &gt; build --fast
         </text>
-        <text x="298" y="216" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#f4efe7" opacity="0.72">
+        <text x="298" y="216" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#f4efe7" opacity="0.72" className="prompt-line">
           &gt; open /mind
         </text>
-        <rect className="machine-cursor" x="298" y="228" width="9" height="13" fill="#e8c978" />
+        <text x="298" y="238" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9" className="prompt-line type-target">
+          &gt; <tspan className="typed-text"></tspan><rect className="machine-cursor prompt-cursor" x="318" y="228" width="9" height="13" fill="#e8c978" />
+        </text>
         <path d="M278 158 522 296" stroke="#f4efe7" strokeWidth="26" opacity="0.045" />
         <rect x="300" y="316" width="64" height="8" rx="4" fill="#e8c978" opacity="0.25" />
         <rect x="300" y="330" width="104" height="8" rx="4" fill="#a6aa94" opacity="0.18" />
