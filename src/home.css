@@ -507,21 +507,20 @@
   width: auto;
   max-width: 100%;
   filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.38));
-  animation: heroBob 5.5s ease-in-out infinite;
+  transition: filter 300ms var(--ease), transform 300ms var(--ease);
+}
+
+.machine-svg:hover {
+  filter: drop-shadow(0 32px 48px rgba(0, 0, 0, 0.45));
+  transform: translateY(-4px);
 }
 
 .machine-rings {
-  animation: ringPulse 4s ease-in-out infinite;
+  transition: opacity 400ms var(--ease);
 }
 
-@keyframes heroBob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes ringPulse {
-  0%, 100% { opacity: 0.75; }
-  50% { opacity: 0.45; }
+.machine-svg:hover .machine-rings {
+  opacity: 1;
 }
 
 @keyframes tagSway {
@@ -1673,7 +1672,7 @@
   position: absolute;
   left: var(--edge);
   right: var(--edge);
-  bottom: clamp(12px, 2vh, 18px);
+  bottom: clamp(24px, 3vh, 32px);
   z-index: 40;
 }
 

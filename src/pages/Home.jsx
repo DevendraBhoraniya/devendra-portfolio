@@ -35,7 +35,7 @@ const STEP = 1.18
 const MOTION = {
   enter: 0.8,
   exit: 0.22,
-  bg: 0.2,
+  bg: 0.6,
   ease: 'expo.out',
   exitEase: 'power2.out',
   bgEase: 'power2.out',
@@ -141,6 +141,8 @@ export default function Home() {
 
       gsap.set('.machine-lid', { svgOrigin: '400 142' })
 
+      const tunnel = document.querySelectorAll('.tunnel i')
+
       gsap
         .timeline({
           defaults: { ease: 'power2.out' },
@@ -162,10 +164,22 @@ export default function Home() {
           { scale: 7, y: '-12vh', transformOrigin: '50% 45%', duration: 0.62, ease: 'power2.in' },
           0.4,
         )
+        // Tunnel rings expand during the dive, peaking as the boot flash hits
+        .to(
+          tunnel,
+          { scale: 1, opacity: 0.55, stagger: 0.02, duration: 0.5, ease: 'power2.out' },
+          0.45,
+        )
         // the flash peaks over the dive and clears just before Hello becomes the
         // active scene, so the new section never sits under a white veil
         .to('.boot-flash', { opacity: 1, duration: 0.16, ease: 'power2.out' }, 0.7)
         .to('.boot-flash', { opacity: 0, duration: 0.06, ease: 'power1.inOut' }, 0.9)
+        // Tunnel rings continue expanding and fade out after flash
+        .to(
+          tunnel,
+          { scale: 7, opacity: 0, stagger: 0.015, duration: 0.8, ease: 'power2.in' },
+          0.85,
+        )
 
       // The work rail drifts sideways while its scene is on screen (scene index 4),
       // so the cards pass the camera instead of sitting in a static grid.
@@ -224,12 +238,12 @@ export default function Home() {
       return
     }
 
-    // Concentric rings carry the dive through the screen into the hello scene,
-    // and close the loop on the way back out to contact.
+    // Concentric rings carry the dive through the screen into the hello scene
+    // (animated in hero timeline), and close the loop on the way back out to contact.
     const tunnel = stage.querySelectorAll('.tunnel i')
     if (tunnel.length) {
       gsap.killTweensOf(tunnel)
-      if (active === 1 || active === 7) {
+      if (active === 7) {
         gsap.fromTo(
           tunnel,
           { scale: 0.12, opacity: 0 },
