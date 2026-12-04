@@ -1,16 +1,20 @@
 import { useEffect } from 'react'
 
+let metaTagRef = null
+
 export default function usePageMeta(title, description) {
   useEffect(() => {
     document.title = title ? `${title} — Devendra` : 'Devendra — Frontend developer'
     if (description) {
-      let meta = document.querySelector('meta[name="description"]')
-      if (!meta) {
-        meta = document.createElement('meta')
-        meta.setAttribute('name', 'description')
-        document.head.appendChild(meta)
+      if (!metaTagRef) {
+        metaTagRef = document.querySelector('meta[name="description"]')
+        if (!metaTagRef) {
+          metaTagRef = document.createElement('meta')
+          metaTagRef.setAttribute('name', 'description')
+          document.head.appendChild(metaTagRef)
+        }
       }
-      meta.setAttribute('content', description)
+      metaTagRef.setAttribute('content', description)
     }
   }, [title, description])
 }

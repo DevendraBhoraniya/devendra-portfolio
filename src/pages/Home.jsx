@@ -12,19 +12,9 @@ import StatusBadge from '../components/StatusBadge'
 import CopyEmail from '../components/CopyEmail'
 import { getLenis } from '../lib/lenis'
 import usePageMeta from '../hooks/usePageMeta'
+import { slides, SLIDE_COUNT } from '../constants'
 
 gsap.registerPlugin(ScrollTrigger)
-
-const slides = [
-  { id: 'hero', label: 'Intro' },
-  { id: 'hello', label: 'Hello' },
-  { id: 'craft', label: 'Craft' },
-  { id: 'beliefs', label: 'Beliefs' },
-  { id: 'work', label: 'Work' },
-  { id: 'lab', label: 'Lab' },
-  { id: 'about', label: 'About' },
-  { id: 'contact', label: 'Contact' },
-]
 
 const pinQuery = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
 const STEP = 1.18
@@ -41,31 +31,16 @@ const MOTION = {
   bgEase: 'power2.out',
 }
 
-const entrances = {
-  1: { from: { opacity: 0, scale: 1.05, yPercent: 2 }, to: { opacity: 1, scale: 1, yPercent: 0 } },
-  2: { from: { opacity: 0, xPercent: 8 }, to: { opacity: 1, xPercent: 0 } },
-  3: { from: { opacity: 0, scale: 0.92 }, to: { opacity: 1, scale: 1 } },
-  4: { from: { opacity: 0, xPercent: 7 }, to: { opacity: 1, xPercent: 0 } },
-  5: { from: { opacity: 0, yPercent: 7 }, to: { opacity: 1, yPercent: 0 } },
-  6: { from: { opacity: 0, scale: 1.04, yPercent: 2 }, to: { opacity: 1, scale: 1, yPercent: 0 } },
-  7: { from: { opacity: 0, yPercent: 5, scale: 0.97 }, to: { opacity: 1, yPercent: 0, scale: 1 } },
-}
-
-const exits = {
-  0: { opacity: 0, scale: 1.12, yPercent: -3 },
-  1: { opacity: 0, scale: 1.08, xPercent: -4 },
-  2: { opacity: 0, xPercent: -6 },
-  3: { opacity: 0, scale: 1.1 },
-  4: { opacity: 0, xPercent: -6 },
-  5: { opacity: 0, yPercent: -5 },
-  6: { opacity: 0, scale: 0.96 },
-  7: { opacity: 0, scale: 1.12 },
-}
-
-const tileHost = {
-  'avero-cafe': 'avero.cafe',
-  'gita-gpt': 'gita.os',
-  voxen: 'voxen.ai',
+// Per-scene motion config: enter/exit transforms. Direction multiplier applied in effect.
+const sceneMotions = {
+  0: { enter: { opacity: 0, scale: 1.05, yPercent: 2 }, exit: { opacity: 0, scale: 1.12, yPercent: -3 } },
+  1: { enter: { opacity: 0, scale: 1.05, yPercent: 2 }, exit: { opacity: 0, scale: 1.08, xPercent: -4 } },
+  2: { enter: { opacity: 0, xPercent: 8 }, exit: { opacity: 0, xPercent: -6 } },
+  3: { enter: { opacity: 0, scale: 0.92 }, exit: { opacity: 0, scale: 1.1 } },
+  4: { enter: { opacity: 0, xPercent: 7 }, exit: { opacity: 0, xPercent: -6 } },
+  5: { enter: { opacity: 0, yPercent: 7 }, exit: { opacity: 0, yPercent: -5 } },
+  6: { enter: { opacity: 0, scale: 1.04, yPercent: 2 }, exit: { opacity: 0, scale: 0.96 } },
+  7: { enter: { opacity: 0, yPercent: 5, scale: 0.97 }, exit: { opacity: 0, scale: 1.12 } },
 }
 
 const craft = [
@@ -112,6 +87,8 @@ export default function Home() {
   const scrollRef = useRef(null)
   const prevActive = useRef(0)
   const bgRef = useRef(null)
+  const railProgressRef = useRef(0)
+  const ctxRef = useRef(null)
 
   useEffect(() => {
     const mq = window.matchMedia(pinQuery)
@@ -125,19 +102,26 @@ export default function Home() {
     const scroller = scrollRef.current
     if (!scroller) return
 
+    // Lock body scroll while home is pinned (hero acts as full-screen landing)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const bodyScrollTriggerRef = { current: null }
+
     const ctx = gsap.context(() => {
       // Enable body scroll once user scrolls past the hero section
-      ScrollTrigger.create({
+      const bodyScrollTrigger = ScrollTrigger.create({
         trigger: scroller,
         start: 'top top',
         end: () => `+=${window.innerHeight * 1.35}`,
         onUpdate: self => {
           if (self.progress > 0.5) {
-            document.body.classList.add('scrolled')
+            document.body.style.overflow = 'auto'
             self.kill()
           }
         },
       })
+      bodyScrollTriggerRef.current = bodyScrollTrigger
 
       gsap.set('.machine-lid', { svgOrigin: '400 142' })
 
@@ -207,13 +191,19 @@ export default function Home() {
         start: 'top top',
         end: 'bottom bottom',
         onUpdate: self => {
-          const next = Math.min(slides.length - 1, Math.floor(self.progress * slides.length))
+          const next = Math.min(SLIDE_COUNT - 1, Math.floor(self.progress * SLIDE_COUNT))
           setActive(current => (current === next ? current : next))
         },
       })
     }, scrollRef)
 
-    return () => ctx.revert()
+    ctxRef.current = ctx
+
+    return () => {
+      if (ctxRef.current) ctxRef.current.revert()
+      if (bodyScrollTriggerRef.current) bodyScrollTriggerRef.current.kill()
+      document.body.style.overflow = prevOverflow || ''
+    }
   }, [pinned])
 
   // Scene motion: each chapter leaves and arrives with movement that suits its
@@ -234,7 +224,7 @@ export default function Home() {
     // First render / resize across the breakpoint: nothing is moving, just sync.
     if (!from || from === to) {
       bgRef.current = nextBg
-      railProgressRef.current = active / (slides.length - 1)
+      railProgressRef.current = active / (SLIDE_COUNT - 1)
       return
     }
 
@@ -265,15 +255,15 @@ export default function Home() {
 
     gsap.killTweensOf([from, to])
     gsap.set(from, { xPercent: 0, yPercent: 0, scale: 1, opacity: 1 })
-    const exit = exits[previous] || exits[0]
+    const exit = sceneMotions[previous]?.exit || sceneMotions[0].exit
     const exitTo = { ...exit }
     exitTo.xPercent = (exit.xPercent || 0) * direction
     gsap.to(from, { ...exitTo, duration: MOTION.exit, ease: MOTION.exitEase })
 
-    const enter = entrances[active] || entrances[1]
-    const enterFrom = { xPercent: 0, yPercent: 0, scale: 1, ...enter.from }
-    enterFrom.xPercent = (enter.from.xPercent || 0) * direction
-    gsap.fromTo(to, enterFrom, { ...enter.to, duration: MOTION.enter, delay: 0.04, ease: MOTION.ease })
+    const enter = sceneMotions[active]?.enter || sceneMotions[1].enter
+    const enterFrom = { xPercent: 0, yPercent: 0, scale: 1, ...enter }
+    enterFrom.xPercent = (enter.xPercent || 0) * direction
+    gsap.fromTo(to, enterFrom, { opacity: 1, xPercent: 0, yPercent: 0, scale: 1, duration: MOTION.enter, delay: 0.04, ease: MOTION.ease })
 
     const chars = to.querySelectorAll('.char')
     if (chars.length) {
@@ -324,13 +314,12 @@ export default function Home() {
   }, [active, pinned])
 
   // Realtime scene rail progress - updates smoothly on scroll, not just on scene change
-  const railProgressRef = useRef(0)
   useEffect(() => {
     if (!pinned) return
     const scroller = scrollRef.current
     if (!scroller) return
 
-    const ctx = gsap.context(() => {
+    const _ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: scroller,
         start: 'top top',
@@ -344,7 +333,7 @@ export default function Home() {
           }
           // Update active button opacity based on proximity
           const buttons = document.querySelectorAll('.scene-rail button')
-          const total = slides.length - 1
+          const total = SLIDE_COUNT - 1
           buttons.forEach((btn, i) => {
             const sceneProgress = i / total
             const distance = Math.abs(progress - sceneProgress)
@@ -357,7 +346,7 @@ export default function Home() {
         },
       })
     }, scroller)
-    return () => ctx.revert()
+    return () => ctxRef.current?.revert()
   }, [pinned])
 
   // Leaving the pinned stage (resize down, reduced motion) must not keep GSAP
@@ -400,7 +389,7 @@ export default function Home() {
 
   return (
     <div className={pinned ? 'home home--pinned' : 'home'}>
-      <div className="home-scroll" ref={scrollRef} style={pinned ? { height: `${slides.length * STEP * 100}vh` } : undefined}>
+      <div className="home-scroll" ref={scrollRef} style={pinned ? { height: `${SLIDE_COUNT * STEP * 100}vh` } : undefined}>
         <div className={`stage stage--${slides[active].id}`}>
           <Header variant="stage" />
           <div className="stars" aria-hidden="true" />
@@ -647,7 +636,7 @@ export default function Home() {
                                 <i />
                                 <i />
                                 <i />
-                                <span>{tileHost[project.slug]}</span>
+                                <span>{project.host}</span>
                               </div>
                               <div className="tile-screen">
                                 {project.slug === 'avero-cafe' && (

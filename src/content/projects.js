@@ -12,6 +12,7 @@ export const projects = [
     heroAlt: 'The Avero sign above the café entrance in warm evening light.',
     role: 'Brand, logo and web UI',
     scope: 'Concept project',
+    host: 'avero.cafe',
     tools: ['Figma', 'Illustrator', 'Photoshop'],
     intro:
       'Avero started as a test: could one café idea hold together from a logo to a storefront sign and a website? The answer became a warm, slow brand built around a simple line — take your time.',
@@ -86,6 +87,7 @@ export const projects = [
     coverKey: 'gita',
     role: 'Solo build',
     scope: 'Learning project',
+    host: 'gita.os',
     tools: ['Python', 'LangChain', 'Qdrant', 'LLM APIs'],
     intro:
       'Gita GPT asks a simple question: can a language model answer from a specific text, with the source kept in view? The build follows the retrieval pipeline step by step rather than hiding it behind a prompt.',
@@ -124,6 +126,7 @@ export const projects = [
     coverKey: 'voxen',
     role: 'Solo build',
     scope: 'In development',
+    host: 'voxen.ai',
     tools: ['Python', 'Whisper.cpp', 'Vosk', 'Ollama', 'Gemini API'],
     intro:
       'Voxen combines two earlier ideas — a voice assistant and offline dictation — into one project. The goal is a low-resource workflow where speech recognition and selected language tasks can run locally, with cloud inference only when it earns its place.',
@@ -153,4 +156,12 @@ export const projects = [
 ]
 
 export const getProject = slug => projects.find(project => project.slug === slug)
-export const getNextProject = project => getProject(project.next)
+
+export const getNextProject = project => {
+  const next = getProject(project.next)
+  if (!next) {
+    console.warn(`[projects] Invalid next slug "${project.next}" for project "${project.slug}". Falling back to first project.`)
+    return projects[0]
+  }
+  return next
+}

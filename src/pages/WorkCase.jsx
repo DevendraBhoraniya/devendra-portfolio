@@ -133,9 +133,9 @@ export default function WorkCase() {
         <Reveal className="case-more">
           <p className="mono">All projects</p>
           <ul>
-            {projects.map(item => (
+            {projects.filter(p => p.slug !== project.slug).map(item => (
               <li key={item.slug}>
-                <Link to={`/work/${item.slug}`} aria-current={item.slug === project.slug ? 'page' : undefined}>
+                <Link to={`/work/${item.slug}`}>
                   {item.title}
                 </Link>
               </li>

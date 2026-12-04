@@ -1,25 +1,36 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { setLenis } from '../lib/lenis'
+import { setLenis, setLenisMounted, isLenisMounted } from '../lib/lenis'
 
 export default function SmoothScroll() {
+  const tickRef = useRef(null)
+  const lenisRef = useRef(null)
+
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!window.matchMedia('(pointer: fine)').matches) return
+    if (isLenisMounted()) return
 
+    setLenisMounted(true)
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 })
+    lenisRef.current = lenis
     setLenis(lenis)
+
     lenis.on('scroll', ScrollTrigger.update)
     const tick = time => lenis.raf(time * 1000)
+    tickRef.current = tick
     gsap.ticker.add(tick)
     gsap.ticker.lagSmoothing(0)
 
     return () => {
-      gsap.ticker.remove(tick)
+      if (tickRef.current) gsap.ticker.remove(tickRef.current)
+      lenis.off('scroll', ScrollTrigger.update)
       lenis.destroy()
+      lenisRef.current = null
       setLenis(null)
+      setLenisMounted(false)
     }
   }, [])
 

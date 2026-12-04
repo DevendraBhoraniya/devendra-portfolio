@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { projects } from '../content/projects'
 import ProjectCard from '../components/ProjectCard'
 import SectionHeader from '../components/SectionHeader'
@@ -10,7 +10,7 @@ const filters = ['All', 'Concept', 'Prototype', 'In development']
 export default function Work() {
   usePageMeta('Work', 'Concept projects and prototypes by Devendra, labelled by status.')
   const [active, setActive] = useState('All')
-  const shown = active === 'All' ? projects : projects.filter(project => project.status === active)
+  const shown = useMemo(() => active === 'All' ? projects : projects.filter(project => project.status === active), [active])
 
   return (
     <section className="page section">
