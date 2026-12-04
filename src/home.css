@@ -1668,6 +1668,112 @@
   opacity: 0.65;
 }
 
+/* ---------- Terminal (inside computer screen) ---------- */
+.terminal-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0c1411;
+  color: #e8f1dd;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: rgba(0,0,0,0.3);
+  border-bottom: 1px solid rgba(232, 201, 120, 0.2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.terminal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.terminal-dot.dot-close { color: #e85d5d; }
+.terminal-dot.dot-minimize { color: #e8c978; }
+.terminal-dot.dot-maximize { color: #8fbf6a; }
+
+.terminal-title {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.terminal-output {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #e8f1dd;
+}
+
+.terminal-line {
+  margin: 3px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.prompt-prefix {
+  color: #8fbf6a;
+  font-weight: 500;
+}
+
+.terminal-line.input-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  caret-color: #e8c978;
+}
+
+.cursor-block {
+  width: 8px;
+  height: 18px;
+  background: #e8c978;
+  animation: blink 1.05s steps(1) infinite;
+}
+
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Scrollbar for terminal */
+.terminal-output::-webkit-scrollbar {
+  width: 6px;
+}
+.terminal-output::-webkit-scrollbar-track {
+  background: transparent;
+}
+.terminal-output::-webkit-scrollbar-thumb {
+  background: rgba(232, 201, 120, 0.3);
+  border-radius: 3px;
+}
+
 /* ---------- Scene rail ---------- */
 .scene-rail {
   position: absolute;

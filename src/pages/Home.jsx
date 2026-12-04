@@ -32,7 +32,6 @@ const MOTION = {
   bgEase: 'power2.out',
 }
 
-// Per-scene motion config: enter/exit transforms. Direction multiplier applied in effect.
 const sceneMotions = {
   0: { enter: { opacity: 0, scale: 1.05, yPercent: 2 }, exit: { opacity: 0, scale: 1.12, yPercent: -3 } },
   1: { enter: { opacity: 0, scale: 1.05, yPercent: 2 }, exit: { opacity: 0, scale: 1.08, xPercent: -4 } },
@@ -45,18 +44,9 @@ const sceneMotions = {
 }
 
 const craft = [
-  {
-    title: 'Frontend first',
-    body: 'React, Next.js, Tailwind and responsive layouts. Interfaces that load fast and hold together on a phone.',
-  },
-  {
-    title: 'Design-aware',
-    body: 'Figma, UI/UX and brand basics. I can take a design from a frame to a working build without losing the details.',
-  },
-  {
-    title: 'Learning in public',
-    body: 'Backend, Python and RAG are developing skills. The experiments are labelled as experiments, not client work.',
-  },
+  { title: 'Frontend first', body: 'React, Next.js, Tailwind and responsive layouts. Interfaces that load fast and hold together on a phone.' },
+  { title: 'Design-aware', body: 'Figma, UI/UX and brand basics. I can take a design from a frame to a working build without losing the details.' },
+  { title: 'Learning in public', body: 'Backend, Python and RAG are developing skills. The experiments are labelled as experiments, not client work.' },
 ]
 
 const beliefs = [
@@ -85,11 +75,13 @@ export default function Home() {
 
   const [pinned, setPinned] = useState(() => window.matchMedia(pinQuery).matches)
   const [active, setActive] = useState(0)
+
   const scrollRef = useRef(null)
   const prevActive = useRef(0)
   const bgRef = useRef(null)
-  const railProgressRef = useRef(0)
-  const ctxRef = useRef(null)
+  const _railProgressRef = useRef(0)
+  const _ctxRef = useRef(null)
+  const bootTlRef = useRef(null)
 
   useEffect(() => {
     const mq = window.matchMedia(pinQuery)
@@ -98,57 +90,23 @@ export default function Home() {
     return () => mq.removeEventListener('change', update)
   }, [])
 
+  // Blinking cursor
+  // Boot sequence on mount (time-based, not scroll-triggered)
   useEffect(() => {
-    if (!pinned) return
-    const scroller = scrollRef.current
-    if (!scroller) return
+    // Force initial state BEFORE timeline creation
+    gsap.set('.machine-lid', { svgOrigin: '400 142', immediateRender: true })
+    gsap.set('.machine-boot', { opacity: 1, immediateRender: true })
+    gsap.set('.machine-screen', { opacity: 0, immediateRender: true })
+    gsap.set('.machine-lid', { opacity: 0, scaleY: 1, immediateRender: true })
 
-    // Lock body scroll while home is pinned (hero acts as full-screen landing)
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const selectEl = document.querySelector('.hero-select')
+    if (selectEl) gsap.set(selectEl, { attr: { inset: '-8px -8px' }, immediateRender: true })
 
-    const bodyScrollTriggerRef = { current: null }
-
-    const ctx = gsap.context(() => {
-      // Enable body scroll once user scrolls past the hero section
-      const bodyScrollTrigger = ScrollTrigger.create({
-        trigger: scroller,
-        start: 'top top',
-        end: () => `+=${window.innerHeight * 1.35}`,
-        onUpdate: self => {
-          if (self.progress > 0.5) {
-            document.body.style.overflow = 'auto'
-            self.kill()
-          }
-        },
-      })
-      bodyScrollTriggerRef.current = bodyScrollTrigger
-
-      // Initial state setup (before any timelines)
-      gsap.set('.machine-lid', { svgOrigin: '400 142' })
-      gsap.set('.machine-boot', { opacity: 1 })
-      gsap.set('.machine-screen', { opacity: 0 })
-      gsap.set('.machine-lid', { opacity: 0, scaleY: 1 })
-
-      const tunnel = document.querySelectorAll('.tunnel i')
-      const stageEl = document.querySelector('.stage')
-      const svgEl = document.querySelector('.machine-svg')
-      const selectEl = document.querySelector('.hero-select')
-      const _nameEl = document.querySelector('.hero-name')
-
-      gsap.set(selectEl, { attr: { inset: '-8px -8px' } })
-
-      // ========== BOOT SEQUENCE (non-scrubbed, plays once on scroll) ==========
-      const _bootTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: scroller,
-          start: 'top top',
-          end: () => `+=${window.innerHeight * 0.6}`,
-          toggleActions: 'play none none none',
-        },
-        defaults: { ease: 'power2.out' },
-      })
-      // Boot lines appear one by one
+    // Boot timeline - plays automatically on mount
+    bootTlRef.current = gsap.timeline({
+      defaults: { ease: 'power2.out' },
+    })
+      // Boot lines appear
       .to('.boot-line', { opacity: 1, y: 0, stagger: 0.08, duration: 0.4, ease: 'power2.out' }, 0)
       // Boot cursor blinks
       .to('.boot-cursor', { opacity: 0, duration: 0.5, repeat: 3, yoyo: true, ease: 'power1.inOut' }, 0.3)
@@ -167,10 +125,22 @@ export default function Home() {
       }, 0.8)
       // Typing animation on the last prompt line
       .to('.typed-text', { text: 'open /mind', duration: 0.8, ease: 'none' }, 1.0)
-      // Prompt cursor blinks
-      .to('.prompt-cursor', { opacity: 0, duration: 0.5, repeat: -1, yoyo: true, ease: 'power1.inOut' }, 1.0)
+      // Prompt cursor blinks (handled by CSS)
+  }, [])
 
-      // ========== DIVE/TRANSITION (scrubbed, syncs with scroll) ==========
+  // Scroll-triggered dive/transition (smooth, scrubbed)
+  useEffect(() => {
+    if (!pinned) return
+    const scroller = scrollRef.current
+    if (!scroller) return
+
+    const _tunnel = document.querySelectorAll('.tunnel i')
+    const _stageEl = document.querySelector('.stage')
+    const _svgEl = document.querySelector('.machine-svg')
+    const _selectEl = document.querySelector('.hero-select')
+
+    // Smooth dive/transition timeline (scrubbed)
+    const _ctx = gsap.context(() => {
       gsap
         .timeline({
           defaults: { ease: 'power2.out' },
@@ -181,20 +151,20 @@ export default function Home() {
             scrub: 0.45,
           },
         })
-        // Tunnel rings expand during the dive (0.30 - 0.55)
+        // Tunnel rings expand during the dive
         .to(
-          tunnel,
+          document.querySelectorAll('.tunnel i'),
           { scale: 1, opacity: 0.55, stagger: 0.02, duration: 0.25, ease: 'power2.out' },
           0.30,
         )
-        // Portal color shifts to hello green (0.50 - 0.65)
+        // Portal color shifts to hello green
         .to(
-          stageEl,
+          document.querySelector('.stage'),
           { backgroundColor: '#121c18', duration: 0.15, ease: 'power2.inOut' },
           0.50,
         )
         .to(
-          svgEl,
+          document.querySelector('.machine-svg'),
           {
             '--hm-portal-0': '#121c18',
             '--hm-portal-46': '#121c18',
@@ -205,60 +175,35 @@ export default function Home() {
           },
           0.50,
         )
-        // Subtle hello-color veil during transition peak (0.55 - 0.65)
+        // Subtle hello-color veil
         .to('.boot-flash', { opacity: 0.2, duration: 0.1, ease: 'power2.out' }, 0.55)
         .to('.boot-flash', { opacity: 0, duration: 0.1, ease: 'power1.inOut' }, 0.65)
-        // Tunnel rings continue expanding and fade out after dive (0.70 - 0.95)
+        // Tunnel rings expand out & fade
         .to(
-          tunnel,
+          document.querySelectorAll('.tunnel i'),
           { scale: 7, opacity: 0, stagger: 0.015, duration: 0.25, ease: 'power2.in' },
           0.70,
         )
-
-      // The work rail drifts sideways while its scene is on screen (scene index 4),
-      // so the cards pass the camera instead of sitting in a static grid.
-      const workRail = document.querySelector('.work-rail')
-      const workRow = document.querySelector('.work-row')
-      if (workRail && workRow) {
-        const total = scroller.offsetHeight - window.innerHeight
-        const sceneStart = total * (4 / 8)
-        const sceneEnd = total * (5 / 8)
-        gsap.to(workRow, {
-          x: () => -Math.max(0, workRow.scrollWidth - workRail.clientWidth + 24),
-          ease: 'power1.inOut',
-          scrollTrigger: {
-            trigger: scroller,
-            start: () => `top+=${sceneStart} top`,
-            end: () => `top+=${sceneEnd} top`,
-            scrub: 0.5,
-            invalidateOnRefresh: true,
-          },
-        })
-      }
-
-      ScrollTrigger.create({
-        trigger: scroller,
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: self => {
-          const next = Math.min(SLIDE_COUNT - 1, Math.floor(self.progress * SLIDE_COUNT))
-          setActive(current => (current === next ? current : next))
-        },
-      })
     }, scrollRef)
 
-    ctxRef.current = ctx
+    // Scene activation based on scroll progress (smooth, no snapping)
+    const st = ScrollTrigger.create({
+      trigger: scroller,
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: self => {
+        const next = Math.min(SLIDE_COUNT - 1, Math.floor(self.progress * SLIDE_COUNT))
+        setActive(current => (current === next ? current : next))
+      },
+    })
 
     return () => {
-      if (ctxRef.current) ctxRef.current.revert()
-      if (bodyScrollTriggerRef.current) bodyScrollTriggerRef.current.kill()
-      document.body.style.overflow = prevOverflow || ''
+      _ctx.revert()
+      st.kill()
     }
   }, [pinned])
 
-  // Scene motion: each chapter leaves and arrives with movement that suits its
-  // content, while the display letters swing in one by one and the stage colour
-  // eases between palettes.
+  // Scene transition effect (smooth crossfade)
   useLayoutEffect(() => {
     if (!pinned) return
     const stage = document.querySelector('.stage')
@@ -271,33 +216,19 @@ export default function Home() {
 
     const nextBg = getComputedStyle(stage).getPropertyValue('--scene-bg').trim()
 
-    // First render / resize across the breakpoint: nothing is moving, just sync.
     if (!from || from === to) {
       bgRef.current = nextBg
-      railProgressRef.current = active / (SLIDE_COUNT - 1)
       return
     }
 
-    // Concentric rings carry the dive through the screen into the hello scene
-    // (animated in hero timeline), and close the loop on the way back out to contact.
     const tunnel = stage.querySelectorAll('.tunnel i')
     if (tunnel.length) {
       gsap.killTweensOf(tunnel)
       if (active === 7) {
-        gsap.fromTo(
-          tunnel,
-          { scale: 0.12, opacity: 0 },
-          {
-            scale: 1,
-            opacity: 0.55,
-            duration: 0.7,
-            ease: 'power2.out',
-            stagger: 0.02,
-            onComplete: () => {
-              gsap.to(tunnel, { scale: 7, opacity: 0, duration: 1.1, ease: 'power2.in', stagger: 0.015 })
-            },
-          },
-        )
+        gsap.fromTo(tunnel, { scale: 0.12, opacity: 0 }, {
+          scale: 1, opacity: 0.55, duration: 0.7, ease: 'power2.out', stagger: 0.02,
+          onComplete: () => gsap.to(tunnel, { scale: 7, opacity: 0, duration: 1.1, ease: 'power2.in', stagger: 0.015 })
+        })
       } else {
         gsap.set(tunnel, { opacity: 0 })
       }
@@ -317,105 +248,34 @@ export default function Home() {
 
     const chars = to.querySelectorAll('.char')
     if (chars.length) {
-      gsap.fromTo(
-        chars,
-        { opacity: 0, yPercent: 80, rotate: () => gsap.utils.random(-12, 12) },
-        {
-          opacity: 1,
-          yPercent: () => gsap.utils.random(-2, 2),
-          rotate: () => gsap.utils.random(-2, 2),
-          duration: () => gsap.utils.random(0.85, 1.05),
-          ease: 'expo.out',
-          stagger: 0.022,
-        },
-      )
+      gsap.fromTo(chars, { opacity: 0, yPercent: 80, rotate: () => gsap.utils.random(-12, 12) }, {
+        opacity: 1, yPercent: () => gsap.utils.random(-2, 2), rotate: () => gsap.utils.random(-2, 2),
+        duration: () => gsap.utils.random(0.85, 1.05), ease: 'expo.out', stagger: 0.022,
+      })
     }
 
-    if (nextBg) {
-      // Skip background crossfade for hello (active === 1) — already done in hero timeline
-      if (active !== 1) {
-        // Read the live colour before killing, so an interrupted fade continues
-        // from where it is rather than jumping. When idle, start from the
-        // previous palette for a clean crossfade.
-        const fromBg = stage.style.backgroundColor
-          ? getComputedStyle(stage).backgroundColor
-          : bgRef.current || getComputedStyle(stage).backgroundColor
-        bgRef.current = nextBg
-        gsap.killTweensOf(stage)
-        const clearBg = () => stage.style.removeProperty('background-color')
-        gsap.fromTo(
-          stage,
-          { backgroundColor: fromBg },
-          {
-            backgroundColor: nextBg,
-            duration: MOTION.bg,
-            ease: MOTION.bgEase,
-            onComplete: clearBg,
-            onInterrupt: clearBg,
-          },
-        )
-      } else {
-        // For hello, just sync the ref since crossfade happened during hero timeline
-        bgRef.current = nextBg
-      }
-    }
-
-    // Beliefs scene: draw the "No filler." strike when it becomes active.
-    if (active === 3) {
-      const strike = to.querySelector('.belief-strike path')
-      if (strike) {
-        gsap.to(strike, { strokeDashoffset: 0, duration: 0.65, ease: 'power2.out', delay: 0.35 })
-      }
+    if (nextBg && active !== 1) { // hello handled by scrub timeline
+      const fromBg = stage.style.backgroundColor
+        ? getComputedStyle(stage).backgroundColor
+        : bgRef.current || getComputedStyle(stage).backgroundColor
+      bgRef.current = nextBg
+      gsap.killTweensOf(stage)
+      const clearBg = () => stage.style.removeProperty('background-color')
+      gsap.fromTo(stage, { backgroundColor: fromBg }, {
+        backgroundColor: nextBg, duration: MOTION.bg, ease: MOTION.bgEase,
+        onComplete: clearBg, onInterrupt: clearBg,
+      })
+    } else if (active === 1) {
+      bgRef.current = nextBg
     }
   }, [active, pinned])
 
-  // Realtime scene rail progress - updates smoothly on scroll, not just on scene change
-  useEffect(() => {
-    if (!pinned) return
-    const scroller = scrollRef.current
-    if (!scroller) return
-
-    const _ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: scroller,
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: self => {
-          const progress = self.progress
-          railProgressRef.current = progress
-          const railLine = document.querySelector('.rail-line i')
-          if (railLine) {
-            gsap.set(railLine, { scaleX: progress })
-          }
-          // Update active button opacity based on proximity
-          const buttons = document.querySelectorAll('.scene-rail button')
-          const total = SLIDE_COUNT - 1
-          buttons.forEach((btn, i) => {
-            const sceneProgress = i / total
-            const distance = Math.abs(progress - sceneProgress)
-            if (distance < 0.06) {
-              btn.classList.add('is-active')
-            } else {
-              btn.classList.remove('is-active')
-            }
-          })
-        },
-      })
-    }, scroller)
-    return () => ctxRef.current?.revert()
-  }, [pinned])
-
-  // Leaving the pinned stage (resize down, reduced motion) must not keep GSAP
-  // inline transforms that would hide the stacked sections.
+  // Cleanup on unpin
   useEffect(() => {
     if (pinned) return
-    const nodes = [
-      document.querySelector('.stage'),
-      ...document.querySelectorAll('.scene, .char, .tunnel i, .work-row'),
-    ]
-    const live = nodes.filter(Boolean)
-    gsap.killTweensOf(live)
-    gsap.set(live, { clearProps: 'all' })
+    const nodes = [document.querySelector('.stage'), ...document.querySelectorAll('.scene, .char, .tunnel i, .work-row')].filter(Boolean)
+    gsap.killTweensOf(nodes)
+    gsap.set(nodes, { clearProps: 'all' })
   }, [pinned])
 
   const goToScene = index => {
@@ -466,13 +326,7 @@ export default function Home() {
             <section {...sceneProps(0)} aria-label="Introduction">
               <div className="scene-inner hero-scene">
                 <svg className="hero-birds" viewBox="0 0 92 34" aria-hidden="true" focusable="false">
-                  <path
-                    d="M3 12c6-8 12-8 18 0M25 23c5-6 10-6 15 0M58 9c6-8 12-8 18 0"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
+                  <path d="M3 12c6-8 12-8 18 0M25 23c5-6 10-6 15 0M58 9c6-8 12-8 18 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </svg>
                 <div className="hero-mid">
                   <p className="scene-kicker hero-kicker">
@@ -486,25 +340,13 @@ export default function Home() {
                       <i className="h h--bl" />
                       <i className="h h--br" />
                     </span>
-                    <span className="hero-select-label" aria-hidden="true">
-                      just a developer
-                    </span>
+                    <span className="hero-select-label" aria-hidden="true">just a developer</span>
                     <h1 className="hero-name">Devendra</h1>
                     <span className="hero-cursor" aria-hidden="true">
-                      <svg viewBox="0 0 22 24">
-                        <path
-                          d="M2 2 L2 20 L7 15.5 L10.5 22.5 L13.5 21 L10 14 L17 14 Z"
-                          fill="#e8c978"
-                          stroke="#17120f"
-                          strokeWidth="1.5"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                      <svg viewBox="0 0 22 24"><path d="M2 2 L2 20 L7 15.5 L10.5 22.5 L13.5 21 L10 14 L17 14 Z" fill="#e8c978" stroke="#17120f" strokeWidth="1.5" strokeLinejoin="round" /></svg>
                       <b>you</b>
                     </span>
-                    <em className="hero-dim" aria-hidden="true">
-                      1440 × 900
-                    </em>
+                    <em className="hero-dim" aria-hidden="true">1440 × 900</em>
                   </div>
                 </div>
 
@@ -526,9 +368,7 @@ export default function Home() {
                 </div>
 
                 <div className="hero-foot">
-                  <span className="scroll-hint">
-                    Scroll to boot up <i />
-                  </span>
+                  <span className="scroll-hint">Scroll to dive <i /></span>
                   <span>Frontend developer · Ahmedabad, India</span>
                 </div>
               </div>
@@ -553,31 +393,14 @@ export default function Home() {
                   </span>
                 </h2>
                 <svg className="hello-squiggle" viewBox="0 0 420 30" aria-hidden="true">
-                  <path
-                    d="M5 18 Q40 4 75 16 T145 15 T215 15 T285 14 T355 13 T415 12"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="6"
-                    strokeLinecap="round"
-                  />
+                  <path d="M5 18 Q40 4 75 16 T145 15 T215 15 T285 14 T355 13 T415 12" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
                 </svg>
                 <div className="hello-foot">
-                  <p className="hello-lede">
-                    I build websites that load fast, read clearly and feel considered. Frontend is the strongest
-                    part of what I do; the rest is labelled honestly.
-                  </p>
-                  <p className="hello-note">
-                    {site.location}
-                    <br />
-                    {site.availability}
-                  </p>
+                  <p className="hello-lede">I build websites that load fast, read clearly and feel considered. Frontend is the strongest part of what I do; the rest is labelled honestly.</p>
+                  <p className="hello-note">{site.location}<br />{site.availability}</p>
                 </div>
-                <span className="doodle doodle--a" aria-hidden="true">
-                  ✦
-                </span>
-                <span className="doodle doodle--b" aria-hidden="true">
-                  ✳
-                </span>
+                <span className="doodle doodle--a" aria-hidden="true">✦</span>
+                <span className="doodle doodle--b" aria-hidden="true">✳</span>
               </div>
             </section>
 
@@ -623,10 +446,7 @@ export default function Home() {
                     ))}
                   </ul>
                 </div>
-                <p className="scene-caption">
-                  Tokens become components. Components become products. Products become something a team can keep
-                  building on.
-                </p>
+                <p className="scene-caption">Tokens become components. Components become products. Products become something a team can keep building on.</p>
               </div>
             </section>
 
@@ -644,15 +464,7 @@ export default function Home() {
                 <p className="belief-mega" aria-hidden="true">
                   <SplitText text="No filler." />
                   <svg className="belief-strike" viewBox="0 0 400 24" preserveAspectRatio="none">
-                    <path
-                      d="M4 15 C 60 6, 120 8, 176 13 S 292 18, 396 8"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                      pathLength="1"
-                      vectorEffect="non-scaling-stroke"
-                    />
+                    <path d="M4 15 C 60 6, 120 8, 176 13 S 292 18, 396 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" pathLength="1" vectorEffect="non-scaling-stroke" />
                   </svg>
                 </p>
                 <div className="belief-row">
@@ -678,9 +490,7 @@ export default function Home() {
                       <SplitText text="Selected work." />
                     </h2>
                     <p className="work-copy">Concepts and prototypes, labelled by what they actually are.</p>
-                    <Link className="scene-link" to="/work">
-                      All work <span aria-hidden="true">↗</span>
-                    </Link>
+                    <Link className="scene-link" to="/work">All work <span aria-hidden="true">↗</span></Link>
                   </div>
                   <div className="work-rail" aria-label="Project rail">
                     <div className="work-row">
@@ -689,40 +499,19 @@ export default function Home() {
                           <div className={`work-tile-cover work-tile-cover--${project.slug}`}>
                             <div className="tile-window">
                               <div className="tile-bar">
-                                <i />
-                                <i />
-                                <i />
+                                <i /><i /><i />
                                 <span>{project.host}</span>
                               </div>
                               <div className="tile-screen">
                                 {project.slug === 'avero-cafe' && (
                                   <>
                                     <span className="tile-sun" />
-                                    <span className="tile-avero">
-                                      avero<span>.</span>
-                                    </span>
+                                    <span className="tile-avero">avero<span>.</span></span>
                                     <span className="tile-avero-tag">a little slower feels good</span>
                                     <svg className="tile-cup" viewBox="0 0 80 70">
-                                      <path
-                                        d="M14 24h40v18a16 16 0 0 1-16 16H30a16 16 0 0 1-16-16z"
-                                        fill="#b66e4a"
-                                        stroke="#17120f"
-                                        strokeWidth="3"
-                                      />
-                                      <path
-                                        d="M54 28h7a10 10 0 0 1 0 20h-7"
-                                        fill="none"
-                                        stroke="#17120f"
-                                        strokeWidth="3"
-                                      />
-                                      <path
-                                        d="M24 16c0-6 6-6 6-12M38 16c0-6 6-6 6-12"
-                                        fill="none"
-                                        stroke="#17120f"
-                                        strokeWidth="2.5"
-                                        strokeLinecap="round"
-                                        opacity="0.5"
-                                      />
+                                      <path d="M14 24h40v18a16 16 0 0 1-16 16H30a16 16 0 0 1-16-16z" fill="#b66e4a" stroke="#17120f" strokeWidth="3" />
+                                      <path d="M54 28h7a10 10 0 0 1 0 20h-7" fill="none" stroke="#17120f" strokeWidth="3" />
+                                      <path d="M24 16c0-6 6-6 6-12M38 16c0-6 6-6 6-12" fill="none" stroke="#17120f" strokeWidth="2.5" strokeLinecap="round" opacity="0.5" />
                                       <ellipse cx="34" cy="63" rx="26" ry="4" fill="#17120f" opacity="0.18" />
                                     </svg>
                                   </>
@@ -737,11 +526,7 @@ export default function Home() {
                                 {project.slug === 'voxen' && (
                                   <>
                                     <span className="tile-voxen-word">VOXEN</span>
-                                    <span className="tile-wave">
-                                      {wave.map((height, index) => (
-                                        <i key={index} style={{ height }} />
-                                      ))}
-                                    </span>
+                                    <span className="tile-wave">{wave.map((height, index) => <i key={index} style={{ height }} />)}</span>
                                     <span className="tile-voxen-tag">local-first voice</span>
                                   </>
                                 )}
@@ -750,9 +535,7 @@ export default function Home() {
                             <StatusBadge status={project.status} />
                           </div>
                           <div className="work-tile-meta">
-                            <span>
-                              0{index + 1} · {project.type}
-                            </span>
+                            <span>0{index + 1} · {project.type}</span>
                             <span>{project.scope}</span>
                           </div>
                           <h3>{project.title}</h3>
@@ -775,9 +558,7 @@ export default function Home() {
                   <h2 className="lab-title" aria-label="The lab.">
                     <SplitText text="The lab." />
                   </h2>
-                  <Link className="scene-link" to="/lab">
-                    Open the lab <span aria-hidden="true">↗</span>
-                  </Link>
+                  <Link className="scene-link" to="/lab">Open the lab <span aria-hidden="true">↗</span></Link>
                 </div>
                 <div className="lab-rows">
                   {lab.map((item, index) => (
@@ -791,9 +572,7 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
-                <p className="scene-caption">
-                  Experiments and learning, with the status stated. Some work, some are still ideas.
-                </p>
+                <p className="scene-caption">Experiments and learning, with the status stated. Some work, some are still ideas.</p>
               </div>
             </section>
 
@@ -809,20 +588,11 @@ export default function Home() {
                   <em>Honest about the rest.</em>
                 </h2>
                 <div className="about-cols">
-                  <p>
-                    I am a frontend-focused web developer based in Ahmedabad. I work with JavaScript, React,
-                    Next.js and Tailwind CSS, and I use Figma for the design side.
-                  </p>
-                  <p>
-                    Alongside website work, I experiment with RAG, automation and AI assistants. Backend, Python and
-                    AI engineering are developing skills — this site says what is finished and what is still in
-                    progress.
-                  </p>
+                  <p>I am a frontend-focused web developer based in Ahmedabad. I work with JavaScript, React, Next.js and Tailwind CSS, and I use Figma for the design side.</p>
+                  <p>Alongside website work, I experiment with RAG, automation and AI assistants. Backend, Python and AI engineering are developing skills — this site says what is finished and what is still in progress.</p>
                 </div>
                 <ul className="about-tags" aria-label="Tools and skills">
-                  {tools.map(tool => (
-                    <li key={tool}>{tool}</li>
-                  ))}
+                  {tools.map(tool => <li key={tool}>{tool}</li>)}
                 </ul>
                 <div className="about-foot">
                   <dl className="fact-row">
@@ -833,9 +603,7 @@ export default function Home() {
                       </div>
                     ))}
                   </dl>
-                  <Link className="scene-link" to="/about">
-                    More about me <span aria-hidden="true">↗</span>
-                  </Link>
+                  <Link className="scene-link" to="/about">More about me <span aria-hidden="true">↗</span></Link>
                 </div>
               </div>
             </section>
@@ -843,9 +611,7 @@ export default function Home() {
             <section {...sceneProps(7)} aria-label="Contact">
               <div className="scene-inner contact-scene">
                 <div className="contact-orbit" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
+                  <i /><i /><i />
                 </div>
                 <p className="scene-kicker">
                   <span className="scene-chapter">08</span>
@@ -857,46 +623,20 @@ export default function Home() {
                 </h2>
                 <div className="contact-body">
                   <div>
-                    <p className="contact-lede">
-                      Open to freelance projects and junior frontend roles. If you have a website that needs to
-                      work, or a product that needs a frontend, send a note.
-                    </p>
+                    <p className="contact-lede">Open to freelance projects and junior frontend roles. If you have a website that needs to work, or a product that needs a frontend, send a note.</p>
                     <CopyEmail large />
                     <div className="contact-links">
-                      {site.links.github && (
-                        <a href={site.links.github} target="_blank" rel="noreferrer">
-                          GitHub ↗
-                        </a>
-                      )}
-                      {site.links.linkedin && (
-                        <a href={site.links.linkedin} target="_blank" rel="noreferrer">
-                          LinkedIn ↗
-                        </a>
-                      )}
-                      {site.links.resume && (
-                        <a href={site.links.resume} target="_blank" rel="noreferrer">
-                          Resume ↗
-                        </a>
-                      )}
+                      {site.links.github && <a href={site.links.github} target="_blank" rel="noreferrer">GitHub ↗</a>}
+                      {site.links.linkedin && <a href={site.links.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
+                      {site.links.resume && <a href={site.links.resume} target="_blank" rel="noreferrer">Resume ↗</a>}
                       <Link to="/contact">More ways to reach me →</Link>
                     </div>
                   </div>
                   <div className="contact-aside">
                     <div className="contact-terminal" aria-hidden="true">
-                      <span className="contact-terminal-bar">
-                        <i />
-                        <i />
-                        <i />
-                        <span>devendra.os</span>
-                      </span>
-                      <p>
-                        <b>~ %</b> ./say-hello
-                      </p>
-                      <p className="contact-terminal-note">
-                        Thanks for scrolling.
-                        <br />
-                        The portal is open.
-                      </p>
+                      <span className="contact-terminal-bar"><i /><i /><i /><span>devendra.os</span></span>
+                      <p><b>~ %</b> ./say-hello</p>
+                      <p className="contact-terminal-note">Thanks for scrolling.<br />The portal is open.</p>
                       <span className="contact-terminal-cursor" />
                     </div>
                     <p>{site.location}</p>
@@ -912,20 +652,14 @@ export default function Home() {
             <ol>
               {slides.map((slide, index) => (
                 <li key={slide.id}>
-                  <button
-                    type="button"
-                    aria-current={false}
-                    onClick={() => goToScene(index)}
-                  >
+                  <button type="button" aria-current={false} onClick={() => goToScene(index)}>
                     <span className="rail-label">{slide.label}</span>
                     <span className="rail-dot" aria-hidden="true" />
                   </button>
                 </li>
               ))}
             </ol>
-            <span className="rail-line" aria-hidden="true">
-              <i />
-            </span>
+            <span className="rail-line" aria-hidden="true"><i /></span>
           </nav>
         </div>
       </div>

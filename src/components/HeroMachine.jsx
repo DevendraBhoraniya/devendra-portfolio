@@ -59,7 +59,7 @@ export default function HeroMachine() {
       <rect x="252" y="106" width="296" height="290" rx="24" fill="#efe6d6" stroke="#17120f" strokeWidth="4" />
 
       {/* Boot screen - shown first, then hidden */}
-      <g className="machine-boot" style={{ opacity: 1 }}>
+      <g className="machine-boot">
         <rect x="278" y="142" width="244" height="212" rx="10" fill="url(#hmBoot)" stroke="#17120f" strokeWidth="4" />
         <text x="298" y="172" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.9" className="boot-line">
           BIOS v2.4.1 - devendra.os
@@ -86,7 +86,7 @@ export default function HeroMachine() {
       </g>
 
       {/* Screen content - revealed after boot */}
-      <g className="machine-screen" style={{ opacity: 0 }}>
+      <g className="machine-screen">
         <rect x="278" y="142" width="244" height="212" rx="10" fill="url(#hmPortal)" />
         <g className="machine-rings" fill="none" stroke="#fff7e2" strokeWidth="2" opacity="0.75">
           <circle cx="400" cy="248" r="32" />
@@ -99,24 +99,29 @@ export default function HeroMachine() {
         </g>
       </g>
 
-      {/* Interactive prompt screen - shown after lid opens */}
-      <g className="machine-lid" style={{ opacity: 0 }}>
+      {/* Interactive terminal screen - shown after lid opens */}
+      <g className="machine-lid">
         <rect x="278" y="142" width="244" height="212" rx="10" fill="url(#hmScreen)" stroke="#17120f" strokeWidth="4" />
-        <text x="298" y="172" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9" className="prompt-line">
-          ~/devendra
-        </text>
-        <text x="298" y="194" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#a6aa94" opacity="0.9" className="prompt-line">
-          &gt; build --fast
-        </text>
-        <text x="298" y="216" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#f4efe7" opacity="0.72" className="prompt-line">
-          &gt; open /mind
-        </text>
-        <text x="298" y="238" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9" className="prompt-line type-target">
-          &gt; <tspan className="typed-text"></tspan><rect className="machine-cursor prompt-cursor" x="318" y="228" width="9" height="13" fill="#e8c978" />
-        </text>
-        <path d="M278 158 522 296" stroke="#f4efe7" strokeWidth="26" opacity="0.045" />
-        <rect x="300" y="316" width="64" height="8" rx="4" fill="#e8c978" opacity="0.25" />
-        <rect x="300" y="330" width="104" height="8" rx="4" fill="#a6aa94" opacity="0.18" />
+        {/* Terminal area using foreignObject for HTML content */}
+        <foreignObject x="288" y="152" width="224" height="192">
+          <div xmlns="http://www.w3.org/1999/xhtml" className="terminal-inner">
+            <div className="terminal-header">
+              <span className="terminal-dot dot-close" />
+              <span className="terminal-dot dot-minimize" />
+              <span className="terminal-dot dot-maximize" />
+              <span className="terminal-title">devendra.os — terminal</span>
+            </div>
+            <div className="terminal-output" id="terminal-output">
+              <div className="terminal-line"><span className="prompt-prefix">~/devendra </span>build --fast</div>
+              <div className="terminal-line"><span className="prompt-prefix">~/devendra </span>open /mind</div>
+              <div className="terminal-line input-line">
+                <span className="prompt-prefix">~ % </span>
+                <span className="terminal-input" contentEditable="true" spellCheck="false" id="terminal-input"></span>
+                <span className="cursor-block" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </foreignObject>
       </g>
 
       {/* monitor details */}
