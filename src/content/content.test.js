@@ -70,13 +70,13 @@ describe('site content', () => {
     expect(site.role).toBeTruthy()
   })
 
-  it('has empty email (not yet set)', () => {
-    expect(site.email).toBe('')
+  it('has email set', () => {
+    expect(site.email).toBe('bhoraniyadevendra@gmail.com')
   })
 
-  it('has empty links (not yet set)', () => {
-    expect(site.links.github).toBe('')
-    expect(site.links.linkedin).toBe('')
+  it('has links set', () => {
+    expect(site.links.github).toBe('https://github.com/DevendraBhoraniya')
+    expect(site.links.linkedin).toBe('https://www.linkedin.com/in/devendra-bhoraniya/')
     expect(site.links.resume).toBe('')
   })
 })

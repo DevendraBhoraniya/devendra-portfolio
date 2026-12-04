@@ -126,6 +126,19 @@ export default function Home() {
     if (!scroller) return
 
     const ctx = gsap.context(() => {
+      // Enable body scroll once user scrolls past the hero section
+      ScrollTrigger.create({
+        trigger: scroller,
+        start: 'top top',
+        end: () => `+=${window.innerHeight * 1.35}`,
+        onUpdate: self => {
+          if (self.progress > 0.5) {
+            document.body.classList.add('scrolled')
+            self.kill()
+          }
+        },
+      })
+
       gsap.set('.machine-lid', { svgOrigin: '400 142' })
 
       gsap
@@ -207,6 +220,7 @@ export default function Home() {
     // First render / resize across the breakpoint: nothing is moving, just sync.
     if (!from || from === to) {
       bgRef.current = nextBg
+      railProgressRef.current = active / (slides.length - 1)
       return
     }
 
@@ -294,6 +308,43 @@ export default function Home() {
       }
     }
   }, [active, pinned])
+
+  // Realtime scene rail progress - updates smoothly on scroll, not just on scene change
+  const railProgressRef = useRef(0)
+  useEffect(() => {
+    if (!pinned) return
+    const scroller = scrollRef.current
+    if (!scroller) return
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: scroller,
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: self => {
+          const progress = self.progress
+          railProgressRef.current = progress
+          const railLine = document.querySelector('.rail-line i')
+          if (railLine) {
+            gsap.set(railLine, { scaleX: progress })
+          }
+          // Update active button opacity based on proximity
+          const buttons = document.querySelectorAll('.scene-rail button')
+          const total = slides.length - 1
+          buttons.forEach((btn, i) => {
+            const sceneProgress = i / total
+            const distance = Math.abs(progress - sceneProgress)
+            if (distance < 0.06) {
+              btn.classList.add('is-active')
+            } else {
+              btn.classList.remove('is-active')
+            }
+          })
+        },
+      })
+    }, scroller)
+    return () => ctx.revert()
+  }, [pinned])
 
   // Leaving the pinned stage (resize down, reduced motion) must not keep GSAP
   // inline transforms that would hide the stacked sections.
@@ -798,14 +849,13 @@ export default function Home() {
             </section>
           </div>
 
-          <nav className="scene-rail" aria-label="Scenes" data-active={slides[active].label}>
+          <nav className="scene-rail" aria-label="Scenes">
             <ol>
               {slides.map((slide, index) => (
                 <li key={slide.id}>
                   <button
                     type="button"
-                    className={active === index ? 'is-active' : undefined}
-                    aria-current={active === index ? 'true' : undefined}
+                    aria-current={false}
                     onClick={() => goToScene(index)}
                   >
                     <span className="rail-label">{slide.label}</span>
@@ -815,7 +865,7 @@ export default function Home() {
               ))}
             </ol>
             <span className="rail-line" aria-hidden="true">
-              <i style={{ transform: `scaleX(${(active + 1) / slides.length})` }} />
+              <i />
             </span>
           </nav>
         </div>

@@ -54,7 +54,11 @@ body {
   font-size: clamp(15px, 1.05vw, 17px);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow: hidden;
+}
+
+body.scrolled {
+  overflow-y: auto;
 }
 
 ::selection {

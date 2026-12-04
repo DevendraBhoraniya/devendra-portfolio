@@ -1706,7 +1706,7 @@
   font-size: 8.5px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  opacity: 0.45;
+  opacity: 0.4;
   transition: opacity 180ms var(--ease), color 180ms var(--ease);
 }
 
@@ -1714,19 +1714,22 @@
   opacity: 1;
 }
 
+/* Active state driven by scroll proximity in JS */
 .scene-rail button.is-active {
   opacity: 1;
+  color: var(--accent);
+}
+
+.scene-rail button.is-active .rail-dot {
+  height: 16px;
+  background: var(--accent);
 }
 
 .rail-dot {
   width: 1px;
   height: 9px;
   background: currentColor;
-}
-
-.scene-rail button.is-active .rail-dot {
-  height: 16px;
-  background: var(--accent);
+  transition: height 180ms var(--ease), background 180ms var(--ease);
 }
 
 .rail-line {
@@ -1745,6 +1748,7 @@
   height: 100%;
   background: var(--accent);
   transform-origin: left;
-  transition: transform 550ms var(--ease);
+  transform: scaleX(0);
+  will-change: transform;
 }
 
