@@ -1236,29 +1236,66 @@ main {
 }
 
 .scene.is-active .hero-name-wrap,
-.scene.is-active .hello-title,
-.scene.is-active .craft-head,
 .scene.is-active .belief-statement,
-.scene.is-active .work-scene-head,
 .scene.is-active .about-statement,
-.scene.is-active .contact-mega {
+.scene.is-active .lab-title {
   animation: riseIn 850ms var(--ease-out) 60ms both;
 }
 
+/* Split headings are revealed character by character in Home.jsx. Only their
+   non-split siblings animate in CSS, so a heading is never moved twice. */
 .scene.is-active .hero-words,
+.scene.is-active .hero-art,
+.scene.is-active .hello-hi,
 .scene.is-active .hello-squiggle,
-.scene.is-active .belief-row,
-.scene.is-active .work-body,
-.scene.is-active .lab-rows,
+.scene.is-active .craft-small,
+.scene.is-active .craft-kit,
+.scene.is-active .work-copy,
+.scene.is-active .work-intro .scene-link,
+.scene.is-active .work-scene-head .scene-link,
+.scene.is-active .lab-head .scene-link,
 .scene.is-active .about-cols,
-.scene.is-active .contact-body,
-.scene.is-active .craft-body {
-  animation: riseIn 850ms var(--ease-out) 140ms both;
+.scene.is-active .contact-body {
+  animation: riseIn 850ms var(--ease-out) 150ms both;
 }
 
 .scene.is-active .hello-foot,
 .scene.is-active .about-foot {
-  animation: riseIn 800ms var(--ease-out) 230ms both;
+  animation: riseIn 800ms var(--ease-out) 240ms both;
+}
+
+.scene.is-active .hero-foot {
+  animation: riseIn 700ms var(--ease-out) 380ms both;
+}
+
+/* Supporting rows follow the statement one by one, rather than arriving as a
+   single block. `fadeUp` uses `translate` so it never fights hover transforms. */
+.scene.is-active .craft-item,
+.scene.is-active .belief-row > div,
+.scene.is-active .lab-row,
+.scene.is-active .work-tile {
+  animation: fadeUp 700ms var(--ease-out) both;
+}
+
+.scene.is-active .craft-item:nth-child(1),
+.scene.is-active .belief-row > div:nth-child(1),
+.scene.is-active .lab-row:nth-child(1),
+.scene.is-active .work-tile:nth-child(1) {
+  animation-delay: 200ms;
+}
+
+.scene.is-active .craft-item:nth-child(2),
+.scene.is-active .belief-row > div:nth-child(2),
+.scene.is-active .lab-row:nth-child(2),
+.scene.is-active .work-tile:nth-child(2) {
+  animation-delay: 280ms;
+}
+
+.scene.is-active .craft-item:nth-child(3),
+.scene.is-active .belief-row > div:nth-child(3),
+.scene.is-active .lab-row:nth-child(3),
+.scene.is-active .work-tile:nth-child(3) {
+  animation-delay: 360ms;
 }
 
 .scene.is-active .doodle {
@@ -1274,6 +1311,17 @@ main {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
   }
 }
 
@@ -1304,8 +1352,15 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .scene.is-active .scene-inner,
+  .scene.is-active .scene-inner *,
   .machine-cursor,
+  .machine-svg,
+  .machine-rings,
+  .float-tag,
+  .hero-birds,
   .scroll-hint i,
+  .stars,
   .doodle {
     animation: none !important;
   }
@@ -1616,14 +1671,13 @@ main {
     margin-top: 10px;
   }
 
-  .work-intro::before {
-    display: none;
-  }
-
   .work-rail {
     margin: 18px calc(var(--edge) * -1) 0;
     padding: 0 var(--edge) 8px;
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-mask-image: none;
+    mask-image: none;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
@@ -1700,6 +1754,10 @@ main {
   .contact-body {
     grid-template-columns: 1fr;
     gap: 22px;
+  }
+
+  .contact-orbit {
+    display: none;
   }
 
   .contact-aside {

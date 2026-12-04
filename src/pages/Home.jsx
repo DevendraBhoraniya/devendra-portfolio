@@ -29,6 +29,39 @@ const slides = [
 const pinQuery = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
 const STEP = 1.18
 
+// One timing language for every scene change. The movement changes per chapter
+// (sideways for the rails, a lift for stacked sections, a push for type-led
+// statements) but the durations and easing stay shared.
+const MOTION = {
+  enter: 0.8,
+  exit: 0.22,
+  bg: 0.2,
+  ease: 'expo.out',
+  exitEase: 'power2.out',
+  bgEase: 'power2.out',
+}
+
+const entrances = {
+  1: { from: { opacity: 0, scale: 1.05, yPercent: 2 }, to: { opacity: 1, scale: 1, yPercent: 0 } },
+  2: { from: { opacity: 0, xPercent: 8 }, to: { opacity: 1, xPercent: 0 } },
+  3: { from: { opacity: 0, scale: 0.92 }, to: { opacity: 1, scale: 1 } },
+  4: { from: { opacity: 0, xPercent: 7 }, to: { opacity: 1, xPercent: 0 } },
+  5: { from: { opacity: 0, yPercent: 7 }, to: { opacity: 1, yPercent: 0 } },
+  6: { from: { opacity: 0, scale: 1.04, yPercent: 2 }, to: { opacity: 1, scale: 1, yPercent: 0 } },
+  7: { from: { opacity: 0, yPercent: 5, scale: 0.97 }, to: { opacity: 1, yPercent: 0, scale: 1 } },
+}
+
+const exits = {
+  0: { opacity: 0, scale: 1.12, yPercent: -3 },
+  1: { opacity: 0, scale: 1.08, xPercent: -4 },
+  2: { opacity: 0, xPercent: -6 },
+  3: { opacity: 0, scale: 1.1 },
+  4: { opacity: 0, xPercent: -6 },
+  5: { opacity: 0, yPercent: -5 },
+  6: { opacity: 0, scale: 0.96 },
+  7: { opacity: 0, scale: 1.12 },
+}
+
 const tileHost = {
   'avero-cafe': 'avero.cafe',
   'gita-gpt': 'gita.os',
@@ -121,18 +154,21 @@ export default function Home() {
         .to('.boot-flash', { opacity: 1, duration: 0.16, ease: 'power2.out' }, 0.7)
         .to('.boot-flash', { opacity: 0, duration: 0.06, ease: 'power1.inOut' }, 0.9)
 
-      // The work rail drifts sideways while its scene is on screen, so the
-      // cards pass the camera instead of sitting in a static grid.
+      // The work rail drifts sideways while its scene is on screen (scene index 4),
+      // so the cards pass the camera instead of sitting in a static grid.
       const workRail = document.querySelector('.work-rail')
       const workRow = document.querySelector('.work-row')
       if (workRail && workRow) {
+        const total = scroller.offsetHeight - window.innerHeight
+        const sceneStart = total * (4 / 8)
+        const sceneEnd = total * (5 / 8)
         gsap.to(workRow, {
           x: () => -Math.max(0, workRow.scrollWidth - workRail.clientWidth + 24),
           ease: 'power1.inOut',
           scrollTrigger: {
             trigger: scroller,
-            start: () => `top+=${window.innerHeight * 4 * (STEP - 0.125)} top`,
-            end: () => `top+=${window.innerHeight * 5 * (STEP - 0.125)} top`,
+            start: () => `top+=${sceneStart} top`,
+            end: () => `top+=${sceneEnd} top`,
             scrub: 0.5,
             invalidateOnRefresh: true,
           },
@@ -153,14 +189,16 @@ export default function Home() {
     return () => ctx.revert()
   }, [pinned])
 
-  // Scene motion: the outgoing scene zooms past the camera, the incoming one
-  // settles forward from below, and its display letters swing in one by one.
-  // The stage colour eases between palettes instead of snapping.
+  // Scene motion: each chapter leaves and arrives with movement that suits its
+  // content, while the display letters swing in one by one and the stage colour
+  // eases between palettes.
   useLayoutEffect(() => {
     if (!pinned) return
     const stage = document.querySelector('.stage')
     const to = document.getElementById(`scene-${active}`)
-    const from = document.getElementById(`scene-${prevActive.current}`)
+    const previous = prevActive.current
+    const from = document.getElementById(`scene-${previous}`)
+    const direction = active >= previous ? 1 : -1
     prevActive.current = active
     if (!stage || !to) return
 
@@ -197,16 +235,17 @@ export default function Home() {
       }
     }
 
-    gsap.killTweensOf(from)
-    gsap.set(from, { opacity: 1 })
-    gsap.to(from, { opacity: 0, scale: 1.12, y: -30, duration: 0.5, ease: 'power2.in' })
+    gsap.killTweensOf([from, to])
+    gsap.set(from, { xPercent: 0, yPercent: 0, scale: 1, opacity: 1 })
+    const exit = exits[previous] || exits[0]
+    const exitTo = { ...exit }
+    exitTo.xPercent = (exit.xPercent || 0) * direction
+    gsap.to(from, { ...exitTo, duration: MOTION.exit, ease: MOTION.exitEase })
 
-    gsap.killTweensOf(to)
-    gsap.fromTo(
-      to,
-      { opacity: 0, scale: 0.94, y: 42 },
-      { opacity: 1, scale: 1, y: 0, duration: 0.8, ease: 'expo.out' },
-    )
+    const enter = entrances[active] || entrances[1]
+    const enterFrom = { xPercent: 0, yPercent: 0, scale: 1, ...enter.from }
+    enterFrom.xPercent = (enter.from.xPercent || 0) * direction
+    gsap.fromTo(to, enterFrom, { ...enter.to, duration: MOTION.enter, delay: 0.04, ease: MOTION.ease })
 
     const chars = to.querySelectorAll('.char')
     if (chars.length) {
@@ -239,12 +278,20 @@ export default function Home() {
         { backgroundColor: fromBg },
         {
           backgroundColor: nextBg,
-          duration: 0.7,
-          ease: 'power2.inOut',
+          duration: MOTION.bg,
+          ease: MOTION.bgEase,
           onComplete: clearBg,
           onInterrupt: clearBg,
         },
       )
+    }
+
+    // Beliefs scene: draw the "No filler." strike when it becomes active.
+    if (active === 3) {
+      const strike = to.querySelector('.belief-strike path')
+      if (strike) {
+        gsap.to(strike, { strokeDashoffset: 0, duration: 0.65, ease: 'power2.out', delay: 0.35 })
+      }
     }
   }, [active, pinned])
 
@@ -318,7 +365,10 @@ export default function Home() {
                   />
                 </svg>
                 <div className="hero-mid">
-                  <p className="scene-kicker hero-kicker">Inside the computer of</p>
+                  <p className="scene-kicker hero-kicker">
+                    <span className="scene-chapter">01</span>
+                    <span>Inside the computer of</span>
+                  </p>
                   <div className="hero-name-wrap">
                     <span className="hero-select" aria-hidden="true">
                       <i className="h h--tl" />
@@ -376,7 +426,10 @@ export default function Home() {
 
             <section {...sceneProps(1)} aria-label="Hello">
               <div className="scene-inner hello-scene">
-                <p className="scene-kicker">~/hello</p>
+                <p className="scene-kicker">
+                  <span className="scene-chapter">02</span>
+                  <span>~/hello</span>
+                </p>
                 <p className="boot-line" aria-hidden="true">
                   <b>devendra@portfolio</b>
                   <span>~ % ./boot --enter</span>
@@ -420,7 +473,10 @@ export default function Home() {
 
             <section {...sceneProps(2)} aria-label="What I do">
               <div className="scene-inner craft-scene">
-                <p className="scene-kicker">~/craft</p>
+                <p className="scene-kicker">
+                  <span className="scene-chapter">03</span>
+                  <span>~/craft</span>
+                </p>
                 <div className="craft-head">
                   <p className="craft-small">I build</p>
                   <h2 className="mega craft-word" aria-label="Interfaces.">
@@ -466,7 +522,10 @@ export default function Home() {
 
             <section {...sceneProps(3)} aria-label="What I believe">
               <div className="scene-inner beliefs-scene">
-                <p className="scene-kicker">~/beliefs</p>
+                <p className="scene-kicker">
+                  <span className="scene-chapter">04</span>
+                  <span>~/beliefs</span>
+                </p>
                 <h2 className="belief-statement">
                   A website should do its job
                   <br />
@@ -499,7 +558,10 @@ export default function Home() {
 
             <section {...sceneProps(4)} aria-label="Selected work">
               <div className="scene-inner work-scene">
-                <p className="scene-kicker">~/work</p>
+                <p className="scene-kicker">
+                  <span className="scene-chapter">05</span>
+                  <span>~/work</span>
+                </p>
                 <div className="work-body">
                   <div className="work-intro">
                     <h2 className="mega work-word" aria-label="Selected work.">
@@ -510,75 +572,82 @@ export default function Home() {
                       All work <span aria-hidden="true">↗</span>
                     </Link>
                   </div>
-                  <div className="work-rail">
+                  <div className="work-rail" aria-label="Project rail">
                     <div className="work-row">
-                      {projects.map(project => (
-                    <Link key={project.slug} className="work-tile" to={`/work/${project.slug}`}>
-                      <div className={`work-tile-cover work-tile-cover--${project.slug}`}>
-                        <div className="tile-window">
-                          <div className="tile-bar">
-                            <i />
-                            <i />
-                            <i />
-                            <span>{tileHost[project.slug]}</span>
+                      {projects.map((project, index) => (
+                        <Link key={project.slug} className="work-tile" to={`/work/${project.slug}`}>
+                          <div className={`work-tile-cover work-tile-cover--${project.slug}`}>
+                            <div className="tile-window">
+                              <div className="tile-bar">
+                                <i />
+                                <i />
+                                <i />
+                                <span>{tileHost[project.slug]}</span>
+                              </div>
+                              <div className="tile-screen">
+                                {project.slug === 'avero-cafe' && (
+                                  <>
+                                    <span className="tile-sun" />
+                                    <span className="tile-avero">
+                                      avero<span>.</span>
+                                    </span>
+                                    <span className="tile-avero-tag">a little slower feels good</span>
+                                    <svg className="tile-cup" viewBox="0 0 80 70">
+                                      <path
+                                        d="M14 24h40v18a16 16 0 0 1-16 16H30a16 16 0 0 1-16-16z"
+                                        fill="#b66e4a"
+                                        stroke="#17120f"
+                                        strokeWidth="3"
+                                      />
+                                      <path
+                                        d="M54 28h7a10 10 0 0 1 0 20h-7"
+                                        fill="none"
+                                        stroke="#17120f"
+                                        strokeWidth="3"
+                                      />
+                                      <path
+                                        d="M24 16c0-6 6-6 6-12M38 16c0-6 6-6 6-12"
+                                        fill="none"
+                                        stroke="#17120f"
+                                        strokeWidth="2.5"
+                                        strokeLinecap="round"
+                                        opacity="0.5"
+                                      />
+                                      <ellipse cx="34" cy="63" rx="26" ry="4" fill="#17120f" opacity="0.18" />
+                                    </svg>
+                                  </>
+                                )}
+                                {project.slug === 'gita-gpt' && (
+                                  <>
+                                    <span className="tile-gita-orb" />
+                                    <span className="tile-gita-word">Gita</span>
+                                    <span className="tile-gita-chip">GPT</span>
+                                  </>
+                                )}
+                                {project.slug === 'voxen' && (
+                                  <>
+                                    <span className="tile-voxen-word">VOXEN</span>
+                                    <span className="tile-wave">
+                                      {wave.map((height, index) => (
+                                        <i key={index} style={{ height }} />
+                                      ))}
+                                    </span>
+                                    <span className="tile-voxen-tag">local-first voice</span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                            <StatusBadge status={project.status} />
                           </div>
-                          <div className="tile-screen">
-                            {project.slug === 'avero-cafe' && (
-                              <>
-                                <span className="tile-sun" />
-                                <span className="tile-avero">
-                                  avero<span>.</span>
-                                </span>
-                                <span className="tile-avero-tag">a little slower feels good</span>
-                                <svg className="tile-cup" viewBox="0 0 80 70">
-                                  <path
-                                    d="M14 24h40v18a16 16 0 0 1-16 16H30a16 16 0 0 1-16-16z"
-                                    fill="#b66e4a"
-                                    stroke="#17120f"
-                                    strokeWidth="3"
-                                  />
-                                  <path d="M54 28h7a10 10 0 0 1 0 20h-7" fill="none" stroke="#17120f" strokeWidth="3" />
-                                  <path
-                                    d="M24 16c0-6 6-6 6-12M38 16c0-6 6-6 6-12"
-                                    fill="none"
-                                    stroke="#17120f"
-                                    strokeWidth="2.5"
-                                    strokeLinecap="round"
-                                    opacity="0.5"
-                                  />
-                                  <ellipse cx="34" cy="63" rx="26" ry="4" fill="#17120f" opacity="0.18" />
-                                </svg>
-                              </>
-                            )}
-                            {project.slug === 'gita-gpt' && (
-                              <>
-                                <span className="tile-gita-orb" />
-                                <span className="tile-gita-word">Gita</span>
-                                <span className="tile-gita-chip">GPT</span>
-                              </>
-                            )}
-                            {project.slug === 'voxen' && (
-                              <>
-                                <span className="tile-voxen-word">VOXEN</span>
-                                <span className="tile-wave">
-                                  {wave.map((height, index) => (
-                                    <i key={index} style={{ height }} />
-                                  ))}
-                                </span>
-                                <span className="tile-voxen-tag">local-first voice</span>
-                              </>
-                            )}
+                          <div className="work-tile-meta">
+                            <span>
+                              0{index + 1} · {project.type}
+                            </span>
+                            <span>{project.scope}</span>
                           </div>
-                        </div>
-                        <StatusBadge status={project.status} />
-                      </div>
-                      <div className="work-tile-meta">
-                        <span>{project.type}</span>
-                        <span>{project.scope}</span>
-                      </div>
-                      <h3>{project.title}</h3>
-                      <p>{project.summary}</p>
-                    </Link>
+                          <h3>{project.title}</h3>
+                          <p>{project.summary}</p>
+                        </Link>
                       ))}
                     </div>
                   </div>
@@ -588,9 +657,12 @@ export default function Home() {
 
             <section {...sceneProps(5)} aria-label="Lab">
               <div className="scene-inner lab-scene">
-                <p className="scene-kicker">~/lab</p>
-                <div className="work-scene-head">
-                  <h2 className="mega work-word" aria-label="The lab.">
+                <p className="scene-kicker">
+                  <span className="scene-chapter">06</span>
+                  <span>~/lab</span>
+                </p>
+                <div className="lab-head">
+                  <h2 className="lab-title" aria-label="The lab.">
                     <SplitText text="The lab." />
                   </h2>
                   <Link className="scene-link" to="/lab">
@@ -601,8 +673,10 @@ export default function Home() {
                   {lab.map((item, index) => (
                     <div className="lab-row" key={item.title}>
                       <span className="lab-index">0{index + 1}</span>
-                      <h3>{item.title}</h3>
-                      <p>{item.summary}</p>
+                      <div className="lab-row-content">
+                        <h3>{item.title}</h3>
+                        <p>{item.summary}</p>
+                      </div>
                       <StatusBadge status={item.status} />
                     </div>
                   ))}
@@ -615,7 +689,10 @@ export default function Home() {
 
             <section {...sceneProps(6)} aria-label="About">
               <div className="scene-inner about-scene">
-                <p className="scene-kicker">~/about</p>
+                <p className="scene-kicker">
+                  <span className="scene-chapter">07</span>
+                  <span>~/about</span>
+                </p>
                 <h2 className="about-statement">
                   Frontend first.
                   <br />
@@ -655,7 +732,15 @@ export default function Home() {
 
             <section {...sceneProps(7)} aria-label="Contact">
               <div className="scene-inner contact-scene">
-                <p className="scene-kicker">~/contact</p>
+                <div className="contact-orbit" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <p className="scene-kicker">
+                  <span className="scene-chapter">08</span>
+                  <span>~/contact</span>
+                </p>
                 <h2 className="contact-mega" aria-label="Let's talk.">
                   <SplitText text="Let's " />
                   <SplitText className="contact-talk" text="talk." />
@@ -687,6 +772,23 @@ export default function Home() {
                     </div>
                   </div>
                   <div className="contact-aside">
+                    <div className="contact-terminal" aria-hidden="true">
+                      <span className="contact-terminal-bar">
+                        <i />
+                        <i />
+                        <i />
+                        <span>devendra.os</span>
+                      </span>
+                      <p>
+                        <b>~ %</b> ./say-hello
+                      </p>
+                      <p className="contact-terminal-note">
+                        Thanks for scrolling.
+                        <br />
+                        The portal is open.
+                      </p>
+                      <span className="contact-terminal-cursor" />
+                    </div>
                     <p>{site.location}</p>
                     <p>{site.availability}</p>
                     <p className="contact-built">Designed and built by Devendra.</p>
