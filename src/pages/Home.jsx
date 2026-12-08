@@ -183,7 +183,151 @@ export default function Home() {
           { scale: 7, opacity: 0, stagger: 0.015, duration: 0.25, ease: 'power2.in' },
           0.70,
         )
+        // Work rail horizontal scroll (scene 4 / work scene)
+        .to(
+          '.work-row',
+          {
+            x: () => -Math.max(0, document.querySelector('.work-row').scrollWidth - document.querySelector('.work-rail').clientWidth + 24),
+            ease: 'power1.inOut',
+          },
+          0.0, // start at beginning
+        )
+        // Tunnel rings continue expanding and fade out after dive
+        .to(
+          document.querySelectorAll('.tunnel i'),
+          { scale: 7, opacity: 0, stagger: 0.015, duration: 0.25, ease: 'power2.in' },
+          0.70,
+        )
+        // Hello scene: title and squiggle animate in (scene 1, progress ~0.125-0.25)
+        .fromTo(
+          '.hello-title .char',
+          { opacity: 0, yPercent: 100 },
+          { opacity: 1, yPercent: 0, stagger: 0.03, duration: 0.4, ease: 'back.out(1.5)' },
+          0.13,
+        )
+        .fromTo(
+          '.hello-squiggle',
+          { strokeDashoffset: 420 },
+          { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' },
+          0.18,
+        )
+        // Craft scene: title and kit animate in (scene 2, progress ~0.25-0.375)
+        .fromTo(
+          '.craft-head .char',
+          { opacity: 0, yPercent: 80 },
+          { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.5, ease: 'back.out(1.5)' },
+          0.26,
+        )
+        .fromTo(
+          '.craft-kit',
+          { opacity: 0, y: 40 },
+          { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
+          0.30,
+        )
+        .fromTo(
+          '.craft-item',
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, stagger: 0.08, duration: 0.4, ease: 'power3.out' },
+          0.32,
+        )
+        // Beliefs scene: statement and strike (scene 3, progress ~0.375-0.5)
+        .fromTo(
+          '.belief-statement .char',
+          { opacity: 0, yPercent: 80 },
+          { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.5, ease: 'back.out(1.5)' },
+          0.39,
+        )
+        .fromTo(
+          '.belief-mega .char',
+          { opacity: 0, yPercent: 100 },
+          { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.5, ease: 'back.out(1.5)' },
+          0.42,
+        )
+        .to('.belief-strike path', { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' }, 0.45)
+        .fromTo(
+          '.belief-row > div',
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, stagger: 0.1, duration: 0.4, ease: 'power3.out' },
+          0.45,
+        )
+        // Work scene: cards stagger in (scene 4, progress ~0.5-0.625)
+        .fromTo(
+          '.work-intro .char',
+          { opacity: 0, yPercent: 80 },
+          { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.4, ease: 'back.out(1.5)' },
+          0.52,
+        )
+        .fromTo(
+          '.work-tile',
+          { opacity: 0, y: 40, scale: 0.95 },
+          { opacity: 1, y: 0, scale: 1, stagger: 0.08, duration: 0.5, ease: 'back.out(1.4)' },
+          0.55,
+        )
+        // Lab scene: rows animate in (scene 5, progress ~0.625-0.75)
+        .fromTo(
+          '.lab-title .char',
+          { opacity: 0, yPercent: 80 },
+          { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.4, ease: 'back.out(1.5)' },
+          0.64,
+        )
+        .fromTo(
+          '.lab-row',
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, stagger: 0.08, duration: 0.4, ease: 'power3.out' },
+          0.66,
+        )
+        // About scene: statement and cols (scene 6, progress ~0.75-0.875)
+        .fromTo(
+          '.about-statement .char',
+          { opacity: 0, yPercent: 80 },
+          { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.5, ease: 'back.out(1.5)' },
+          0.76,
+        )
+        .fromTo(
+          '.about-cols p',
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, stagger: 0.1, duration: 0.5, ease: 'power3.out' },
+          0.80,
+        )
+        .fromTo(
+          '.about-tags li',
+          { opacity: 0, scale: 0.8 },
+          { opacity: 1, scale: 1, stagger: 0.05, duration: 0.3, ease: 'back.out(1.5)' },
+          0.82,
+        )
+        // Contact scene: mega text and terminal (scene 7, progress ~0.875-1.0)
+        .fromTo(
+          '.contact-mega .char',
+          { opacity: 0, yPercent: 100 },
+          { opacity: 1, yPercent: 0, stagger: 0.015, duration: 0.6, ease: 'back.out(1.7)' },
+          0.88,
+        )
+        .fromTo(
+          '.contact-terminal',
+          { opacity: 0, y: 40 },
+          { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
+          0.92,
+        )
+        .fromTo(
+          '.contact-links a',
+          { opacity: 0, x: -20 },
+          { opacity: 1, x: 0, stagger: 0.08, duration: 0.4, ease: 'power3.out' },
+          0.94,
+        )
     }, scrollRef)
+
+    // Work rail horizontal scroll (scrubs with scroll while work scene is active)
+    gsap.to('.work-row', {
+      x: () => -Math.max(0, document.querySelector('.work-row').scrollWidth - document.querySelector('.work-rail').clientWidth + 24),
+      ease: 'power1.inOut',
+      scrollTrigger: {
+        trigger: scroller,
+        start: () => `top+=${window.innerHeight * 4 * STEP} top`,
+        end: () => `top+=${window.innerHeight * 5 * STEP} top`,
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      },
+    })
 
     // Scene activation based on scroll progress (smooth, no snapping)
     const st = ScrollTrigger.create({
@@ -193,6 +337,23 @@ export default function Home() {
       onUpdate: self => {
         const next = Math.min(SLIDE_COUNT - 1, Math.floor(self.progress * SLIDE_COUNT))
         setActive(current => (current === next ? current : next))
+        // Real-time scene rail progress indicator
+        const railLine = document.querySelector('.rail-line i')
+        if (railLine) {
+          gsap.set(railLine, { scaleX: self.progress })
+        }
+        // Update active button based on proximity
+        const buttons = document.querySelectorAll('.scene-rail button')
+        const total = SLIDE_COUNT - 1
+        buttons.forEach((btn, i) => {
+          const sceneProgress = i / total
+          const distance = Math.abs(self.progress - sceneProgress)
+          if (distance < 0.06) {
+            btn.classList.add('is-active')
+          } else {
+            btn.classList.remove('is-active')
+          }
+        })
       },
     })
 

@@ -1781,19 +1781,7 @@
   right: var(--edge);
   bottom: clamp(24px, 3vh, 32px);
   z-index: 40;
-}
-
-.scene-rail::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--edge) * -0.5);
-  right: calc(var(--edge) * -0.5);
-  bottom: -20px;
-  height: 120px;
-  background: linear-gradient(to top, var(--scene-bg) 12%, transparent 100%);
-  opacity: 0.92;
   pointer-events: none;
-  z-index: -1;
 }
 
 .scene-rail ol {
@@ -1801,6 +1789,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 6px;
+  pointer-events: auto;
 }
 
 .scene-rail button {
@@ -1812,8 +1801,12 @@
   font-size: 8.5px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  opacity: 0.4;
+  opacity: 0.3;
   transition: opacity 180ms var(--ease), color 180ms var(--ease);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
 }
 
 .scene-rail button:hover {
@@ -1840,13 +1833,27 @@
 
 .rail-line {
   display: block;
-  height: 1px;
-  margin-top: 9px;
-  background-image: repeating-linear-gradient(
+  height: 2px;
+  margin-top: 12px;
+  background: transparent;
+  position: relative;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rail-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: repeating-linear-gradient(
     90deg,
-    color-mix(in srgb, currentColor 30%, transparent) 0 1px,
-    transparent 1px 9px
+    color-mix(in srgb, currentColor 20%, transparent) 0 2px,
+    transparent 2px 12px
   );
+  opacity: 0.3;
 }
 
 .rail-line i {
@@ -1856,5 +1863,21 @@
   transform-origin: left;
   transform: scaleX(0);
   will-change: transform;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.scene-rail button.is-active .rail-dot {
+  height: 16px;
+  background: var(--accent);
+}
+
+.rail-dot {
+  width: 1px;
+  height: 9px;
+  background: currentColor;
+  transition: height 180ms var(--ease), background 180ms var(--ease);
 }
 
