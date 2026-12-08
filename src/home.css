@@ -1790,6 +1790,13 @@
   justify-content: space-between;
   gap: 6px;
   pointer-events: auto;
+  flex: 1;
+  min-width: 0;
+}
+
+.scene-rail .rail-line {
+  flex: 1;
+  min-width: 0;
 }
 
 .scene-rail button {
@@ -1833,12 +1840,15 @@
 
 .rail-line {
   display: block;
+  width: 100%;
   height: 2px;
   margin-top: 12px;
   background: transparent;
   position: relative;
   overflow: visible;
   pointer-events: none;
+  flex: 1;
+  min-width: 0;
 }
 
 .rail-line::before {
@@ -1856,17 +1866,15 @@
   opacity: 0.3;
 }
 
-.rail-line i {
+.rail-line::after {
+  content: '';
   display: block;
+  width: 100%;
   height: 100%;
   background: var(--accent);
   transform-origin: left;
-  transform: scaleX(0);
+  transform: scaleX(var(--rail-progress, 0));
   will-change: transform;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
 }
 
 .scene-rail button.is-active .rail-dot {

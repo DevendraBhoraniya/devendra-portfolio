@@ -338,9 +338,9 @@ export default function Home() {
         const next = Math.min(SLIDE_COUNT - 1, Math.floor(self.progress * SLIDE_COUNT))
         setActive(current => (current === next ? current : next))
         // Real-time scene rail progress indicator
-        const railLine = document.querySelector('.rail-line i')
+        const railLine = document.querySelector('.rail-line')
         if (railLine) {
-          gsap.set(railLine, { scaleX: self.progress })
+          gsap.set(railLine, { '--rail-progress': self.progress })
         }
         // Update active button based on proximity
         const buttons = document.querySelectorAll('.scene-rail button')
@@ -821,7 +821,7 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <span className="rail-line" aria-hidden="true"><i /></span>
+            <span className="rail-line" aria-hidden="true" />
           </nav>
         </div>
       </div>
