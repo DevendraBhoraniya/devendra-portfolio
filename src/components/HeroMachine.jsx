@@ -9,10 +9,10 @@ export default function HeroMachine() {
          }}>
       <defs>
         <radialGradient id="hmPortal" cx="50%" cy="44%" r="66%">
-          <stop offset="0%" stopColor="var(--hm-portal-0, #fff7e2)" />
-          <stop offset="46%" stopColor="var(--hm-portal-46, var(--butter))" />
-          <stop offset="76%" stopColor="var(--hm-portal-76, var(--sage))" />
-          <stop offset="100%" stopColor="var(--hm-portal-100, var(--olive))" />
+          <stop offset="0%" stopColor="var(--hm-portal-0)" />
+          <stop offset="46%" stopColor="var(--hm-portal-46)" />
+          <stop offset="76%" stopColor="var(--hm-portal-76)" />
+          <stop offset="100%" stopColor="var(--hm-portal-100)" />
         </radialGradient>
         <linearGradient id="hmScreen" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#182420" />
@@ -37,9 +37,7 @@ export default function HeroMachine() {
         <rect x="654" y="360" width="32" height="12" rx="3" fill="#17120f" opacity="0.18" />
         <circle cx="716" cy="326" r="5" fill="#8fbf6a" stroke="#17120f" strokeWidth="2" />
         <circle cx="716" cy="343" r="5" fill="#e8c978" stroke="#17120f" strokeWidth="2" />
-        <text x="646" y="420" fontFamily="'JetBrains Mono', monospace" fontSize="9" letterSpacing="1.4" fill="#17120f" opacity="0.5">
-          DEV-01
-        </text>
+        <text x="646" y="420" fontFamily="'JetBrains Mono', monospace" fontSize="9" letterSpacing="1.4" fill="#17120f" opacity="0.5">DEV-01</text>
         <rect x="646" y="438" width="80" height="24" rx="4" fill="#17120f" opacity="0.07" />
       </g>
 
@@ -61,27 +59,13 @@ export default function HeroMachine() {
       {/* Boot screen - shown first, then hidden */}
       <g className="machine-boot">
         <rect x="278" y="142" width="244" height="212" rx="10" fill="url(#hmBoot)" stroke="#17120f" strokeWidth="4" />
-        <text x="298" y="172" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.9" className="boot-line">
-          BIOS v2.4.1 - devendra.os
-        </text>
-        <text x="298" y="188" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.9" className="boot-line">
-          Memory: 16384KB OK
-        </text>
-        <text x="298" y="204" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.9" className="boot-line">
-          CPU: Intel i7-9700K @ 3.60GHz
-        </text>
-        <text x="298" y="220" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9" className="boot-line">
-          &gt; Loading devendra.os...
-        </text>
-        <text x="298" y="236" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.7" className="boot-line">
-          [OK] Filesystem mounted
-        </text>
-        <text x="298" y="252" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.7" className="boot-line">
-          [OK] Network interface up
-        </text>
-        <text x="298" y="268" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9" className="boot-line">
-          &gt; Welcome, devendra
-        </text>
+        <text x="298" y="172" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.9" className="boot-line">BIOS v2.4.1 - devendra.os</text>
+        <text x="298" y="188" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.9" className="boot-line">Memory: 16384KB OK</text>
+        <text x="298" y="204" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.9" className="boot-line">CPU: Intel i7-9700K @ 3.60GHz</text>
+        <text x="298" y="220" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9" className="boot-line">&gt; Loading devendra.os...</text>
+        <text x="298" y="236" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.7" className="boot-line">[OK] Filesystem mounted</text>
+        <text x="298" y="252" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#8fbf6a" opacity="0.7" className="boot-line">[OK] Network interface up</text>
+        <text x="298" y="268" fontFamily="'JetBrains Mono', monospace" fontSize="11" fill="#e8c978" opacity="0.9" className="boot-line">&gt; Welcome, devendra</text>
         <rect className="machine-cursor boot-cursor" x="298" y="284" width="9" height="13" fill="#e8c978" />
       </g>
 
@@ -126,9 +110,7 @@ export default function HeroMachine() {
 
       {/* monitor details */}
       <circle cx="520" cy="376" r="4" fill="#8fbf6a" stroke="#17120f" strokeWidth="1.5" />
-      <text x="280" y="380" fontFamily="'JetBrains Mono', monospace" fontSize="9" letterSpacing="1.2" fill="#17120f" opacity="0.4">
-        DEVENDRA-01
-      </text>
+      <text x="280" y="380" fontFamily="'JetBrains Mono', monospace" fontSize="9" letterSpacing="1.2" fill="#17120f" opacity="0.4">DEVENDRA-01</text>
 
       {/* keyboard */}
       <g>

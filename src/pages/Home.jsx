@@ -90,10 +90,9 @@ export default function Home() {
     return () => mq.removeEventListener('change', update)
   }, [])
 
-  // Blinking cursor
   // Boot sequence on mount (time-based, not scroll-triggered)
   useEffect(() => {
-    // Force initial state BEFORE timeline creation
+    // Force initial state BEFORE timeline creation - use immediateRender: true
     gsap.set('.machine-lid', { svgOrigin: '400 142', immediateRender: true })
     gsap.set('.machine-boot', { opacity: 1, immediateRender: true })
     gsap.set('.machine-screen', { opacity: 0, immediateRender: true })
@@ -104,7 +103,7 @@ export default function Home() {
 
     // Boot timeline - plays automatically on mount
     bootTlRef.current = gsap.timeline({
-      defaults: { ease: 'power2.out' },
+      defaults: { ease: 'power2.out', immediateRender: true },
     })
       // Boot lines appear
       .to('.boot-line', { opacity: 1, y: 0, stagger: 0.08, duration: 0.4, ease: 'power2.out' }, 0)
@@ -143,7 +142,7 @@ export default function Home() {
     const _ctx = gsap.context(() => {
       gsap
         .timeline({
-          defaults: { ease: 'power2.out' },
+          defaults: { ease: 'power2.out', immediateRender: false },
           scrollTrigger: {
             trigger: scroller,
             start: 'top top',
@@ -175,10 +174,10 @@ export default function Home() {
           },
           0.50,
         )
-        // Subtle hello-color veil
+        // Subtle hello-color veil during transition peak
         .to('.boot-flash', { opacity: 0.2, duration: 0.1, ease: 'power2.out' }, 0.55)
         .to('.boot-flash', { opacity: 0, duration: 0.1, ease: 'power1.inOut' }, 0.65)
-        // Tunnel rings expand out & fade
+        // Tunnel rings continue expanding and fade out after dive
         .to(
           document.querySelectorAll('.tunnel i'),
           { scale: 7, opacity: 0, stagger: 0.015, duration: 0.25, ease: 'power2.in' },
@@ -446,8 +445,7 @@ export default function Home() {
                     ))}
                   </ul>
                 </div>
-                <p className="scene-caption">Tokens become components. Components become products. Products become something a team can keep building on.</p>
-              </div>
+                <p className="scene-caption">Tokens become components. Components become products. Products become something a team can keep building on.</p>              </div>
             </section>
 
             <section {...sceneProps(3)} aria-label="What I believe">
@@ -489,8 +487,7 @@ export default function Home() {
                     <h2 className="mega work-word" aria-label="Selected work.">
                       <SplitText text="Selected work." />
                     </h2>
-                    <p className="work-copy">Concepts and prototypes, labelled by what they actually are.</p>
-                    <Link className="scene-link" to="/work">All work <span aria-hidden="true">↗</span></Link>
+                    <p className="work-copy">Concepts and prototypes, labelled by what they actually are.</p>                    <Link className="scene-link" to="/work">All work <span aria-hidden="true">↗</span></Link>
                   </div>
                   <div className="work-rail" aria-label="Project rail">
                     <div className="work-row">
@@ -572,8 +569,7 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
-                <p className="scene-caption">Experiments and learning, with the status stated. Some work, some are still ideas.</p>
-              </div>
+                <p className="scene-caption">Experiments and learning, with the status stated. Some work, some are still ideas.</p>              </div>
             </section>
 
             <section {...sceneProps(6)} aria-label="About">
@@ -611,7 +607,9 @@ export default function Home() {
             <section {...sceneProps(7)} aria-label="Contact">
               <div className="scene-inner contact-scene">
                 <div className="contact-orbit" aria-hidden="true">
-                  <i /><i /><i />
+                  <i />
+                  <i />
+                  <i />
                 </div>
                 <p className="scene-kicker">
                   <span className="scene-chapter">08</span>
@@ -634,7 +632,10 @@ export default function Home() {
                   </div>
                   <div className="contact-aside">
                     <div className="contact-terminal" aria-hidden="true">
-                      <span className="contact-terminal-bar"><i /><i /><i /><span>devendra.os</span></span>
+                      <span className="contact-terminal-bar">
+                        <i /><i /><i />
+                        <span>devendra.os</span>
+                      </span>
                       <p><b>~ %</b> ./say-hello</p>
                       <p className="contact-terminal-note">Thanks for scrolling.<br />The portal is open.</p>
                       <span className="contact-terminal-cursor" />
