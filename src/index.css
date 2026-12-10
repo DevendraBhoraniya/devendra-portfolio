@@ -1339,11 +1339,34 @@ main {
   .scene-inner {
     height: auto;
     min-height: calc(100svh - var(--frame) * 2);
-    padding: 96px var(--edge) 48px;
+    padding: 96px var(--edge) 96px;
   }
 
   .scene-rail {
+    display: block;
+    position: fixed;
+    left: var(--edge);
+    right: var(--edge);
+    bottom: calc(var(--frame) + 12px);
+    z-index: 60;
+    /* Own ground so scrolling content never collides with the label. */
+    padding: 8px 12px 10px;
+    border-radius: 999px;
+    background: var(--scene-bg);
+    border: 1px solid color-mix(in srgb, var(--rail-ink) 30%, transparent);
+  }
+
+  /* Narrow screens show the active scene's name and index only. */
+  .scene-rail .rail-label {
     display: none;
+  }
+
+  .scene-rail li.is-active .rail-label {
+    display: block;
+  }
+
+  .scene-rail li.is-active .rail-label::before {
+    content: counter(rail, decimal-leading-zero) " / 09 · ";
   }
 
   .grain {
@@ -1736,33 +1759,6 @@ main {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
-  }
-}
-
-@media (max-width: 640px) {
-  .scene-rail::before {
-    content: attr(data-active);
-    position: absolute;
-    left: 0;
-    bottom: 20px;
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .scene-rail ol {
-    gap: 0;
-  }
-
-  .scene-rail button {
-    flex: 1;
-    align-items: center;
-  }
-
-  .rail-label {
-    display: none;
   }
 }
 

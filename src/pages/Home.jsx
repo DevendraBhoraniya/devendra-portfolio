@@ -115,6 +115,24 @@ export default function Home() {
     return () => mq.removeEventListener('change', update)
   }, [])
 
+  // Stacked fallback (mobile / reduced motion): stage palette and rail follow
+  // whichever scene sits under the viewport centre.
+  useEffect(() => {
+    if (pinned) return
+    const sections = [...document.querySelectorAll('.scene')]
+    if (!sections.length || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) setActive(Number(entry.target.id.replace('scene-', '')) || 0)
+        })
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
+    sections.forEach(section => io.observe(section))
+    return () => io.disconnect()
+  }, [pinned])
+
   // Boot sequence on mount (time-based, not scroll-triggered). There is no boot
   // on the stacked fallback, and returning visitors skip straight to the end.
   useEffect(() => {
@@ -224,12 +242,15 @@ export default function Home() {
       let next = 0
       for (let i = 0; i < SLIDE_COUNT; i++) if (time >= START[i] - 1e-4) next = i
       setActive(current => (current === next ? current : next))
-      const rail = scroller.querySelector('.rail-line')
-      if (rail) gsap.set(rail, { '--rail-progress': progress })
-      scroller.querySelectorAll('.scene-rail button').forEach((btn, i) => {
-        const isActive = i === next
-        btn.classList.toggle('is-active', isActive)
-        btn.setAttribute('aria-current', isActive ? 'true' : 'false')
+      // Bottom timeline steps at scene boundaries: a segment lights only once
+      // its scene has fully entered (START + HANDOFF), never mid-transition.
+      let entered = 0
+      for (let i = 1; i < SLIDE_COUNT; i++) if (time >= START[i] + HANDOFF) entered = i
+      scroller.querySelectorAll('.scene-rail li').forEach((li, i) => {
+        li.classList.toggle('is-active', i === entered)
+        li.classList.toggle('is-done', i < entered)
+        const btn = li.querySelector('button')
+        if (btn) btn.setAttribute('aria-current', i === entered ? 'true' : 'false')
       })
       if (time >= START[SLIDE_COUNT - 1] + 3.2) handoffCursor()
       if (next > 0) rememberIntro()
@@ -279,8 +300,8 @@ export default function Home() {
       // 0 Intro — the name holds, the panel drifts, then one dive out through
       // the screen. The section label rides above it and gets out of the way.
       gsap.set(tunnels, { scale: 0.3, opacity: 0 })
-      tl.to('.hero-dive', { scale: 1.06, duration: 2.6, ease: 'power1.inOut', transformOrigin: '50% 60%' }, 0.3)
-        .to('.hero-words', { yPercent: -6, duration: 3.2, ease: 'none' }, 0)
+      tl.to('.hero-dive', { scale: 1.06, duration: 4.0, ease: 'power1.inOut', transformOrigin: '50% 60%' }, 0.3)
+        .to('.hero-words', { yPercent: -6, duration: 4.6, ease: 'none' }, 0)
         .to('.scroll-hint', { opacity: 0, y: -10, duration: 0.6, ease: 'power2.inOut' }, 1.4)
         .to(labelEl, { opacity: 0, duration: 0.45, ease: 'power2.in' }, START[1] - 0.9)
         .to(tunnels, { scale: 1.4, opacity: 0.5, stagger: 0.03, duration: 0.65 }, START[1] - 1.4)
@@ -376,6 +397,8 @@ export default function Home() {
         { opacity: 1, y: 0, duration: 0.55 }, START[8] + HANDOFF + 1.2)
       reveal('.contact-character', { opacity: 0, y: 30, rotate: -6 },
         { opacity: 1, y: 0, rotate: 0, duration: 0.6, ease: 'back.out(1.6)' }, START[8] + HANDOFF + 1.1)
+      // Slow push-in through the closing hold so the last beat still breathes.
+      tl.to('.contact-scene', { scale: 1.02, duration: 1.5, ease: 'power1.inOut' }, START[8] + 2.3)
 
       // Hold the last beat and pin the timeline length to the story length.
       tl.to({ hold: 0 }, { hold: 1, duration: 0.001, ease: 'none' }, STORY - 0.001)
@@ -506,9 +529,6 @@ export default function Home() {
           <div className="scenes">
             <section {...sceneProps(0)} aria-label="Introduction">
               <div className="scene-inner hero-scene">
-                <svg className="hero-birds" viewBox="0 0 92 34" aria-hidden="true" focusable="false">
-                  <path d="M3 12c6-8 12-8 18 0M25 23c5-6 10-6 15 0M58 9c6-8 12-8 18 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
                 <div className="hero-mid">
                   <p className="scene-kicker hero-kicker">
                     <span className="scene-chapter">01</span>
@@ -542,10 +562,6 @@ export default function Home() {
                     <span className="hero-blob" />
                     <span className="float-tag">devendra.os · v1.0</span>
                     <HeroMachine />
-                    <span className="machine-idea idea-a">&lt;/&gt;</span>
-                    <span className="machine-idea idea-b">✦</span>
-                    <span className="machine-idea idea-c" />
-                    <span className="machine-idea idea-d">⌘</span>
                   </div>
                   <Character className="hero-character" />
                 </div>
@@ -872,15 +888,17 @@ export default function Home() {
           <nav className="scene-rail" aria-label="Scenes">
             <ol>
               {slides.map((slide, index) => (
-                <li key={slide.id}>
+                <li
+                  key={slide.id}
+                  className={pinned ? undefined : active === index ? 'is-active' : active > index ? 'is-done' : undefined}
+                >
                   <button type="button" aria-current={false} onClick={() => goToScene(index)}>
                     <span className="rail-label">{slide.label}</span>
-                    <span className="rail-dot" aria-hidden="true" />
+                    <span className="rail-seg" aria-hidden="true"><i /></span>
                   </button>
                 </li>
               ))}
             </ol>
-            <span className="rail-line" aria-hidden="true" />
           </nav>
         </div>
       </div>
