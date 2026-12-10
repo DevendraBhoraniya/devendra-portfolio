@@ -13,7 +13,6 @@ import StatusBadge from '../components/StatusBadge'
 import CopyEmail from '../components/CopyEmail'
 import Character from '../components/Character'
 import Cursor from '../components/Cursor'
-import Dust from '../components/Dust'
 import { getLenis } from '../lib/lenis'
 import usePageMeta from '../hooks/usePageMeta'
 import { slides, SLIDE_COUNT } from '../constants'
@@ -23,13 +22,13 @@ gsap.registerPlugin(ScrollTrigger, TextPlugin)
 const pinQuery = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
 
 // Story map, in seconds of scroll. Scene i owns [START[i], START[i] + length).
-// Hero holds 5s, every beat is 2.5s or more, contact closes in 4s: a 32s story
-// at 33vh of scroll per second.
+// Hero holds 5s, every beat is 2.5s or more, contact closes in 4s: a 32.5s
+// story at 33vh of scroll per second.
 const BEATS = [
   ['hero', 5],
   ['hello', 3],
   ['craft', 3],
-  ['beliefs', 3.5],
+  ['beliefs', 4],
   ['work', 5],
   ['lab', 2.5],
   ['place', 3],
@@ -46,7 +45,7 @@ const SCENE_VH = 33
 // only then does the incoming one enter over the same span. Colour is the
 // only thing allowed to cross the boundary, and it starts at the boundary so
 // the next scene's colour never flashes through the outgoing one.
-const HANDOFF = 0.8
+const HANDOFF = 0.7
 
 const INTRO_KEY = 'devendra:intro-seen'
 const introSeen = () => {
@@ -142,38 +141,38 @@ export default function Home() {
       return
     }
 
-    // Boot timeline - plays automatically on mount (~1.4s total)
+    // Boot timeline - plays automatically on mount (~2s total, glides not snaps)
     bootTlRef.current = gsap.timeline({
       defaults: { ease: 'power2.out', immediateRender: true },
     })
       // Boot lines appear
-      .to('.boot-line', { opacity: 1, y: 0, stagger: 0.05, duration: 0.3, ease: 'power2.out' }, 0)
+      .to('.boot-line', { opacity: 1, y: 0, stagger: 0.09, duration: 0.5, ease: 'power2.out' }, 0)
       // Boot cursor blinks
-      .to('.boot-cursor', { opacity: 0, duration: 0.3, repeat: 2, yoyo: true, ease: 'power1.inOut' }, 0.2)
+      .to('.boot-cursor', { opacity: 0, duration: 0.45, repeat: 2, yoyo: true, ease: 'power1.inOut' }, 0.25)
       // Boot fades out, portal screen fades in
-      .to('.machine-boot', { opacity: 0, duration: 0.3, ease: 'power2.inOut' }, 0.4)
-      .to('.machine-screen', { opacity: 1, duration: 0.3, ease: 'power2.inOut' }, 0.4)
+      .to('.machine-boot', { opacity: 0, duration: 0.5, ease: 'power2.inOut' }, 0.55)
+      .to('.machine-screen', { opacity: 1, duration: 0.5, ease: 'power2.inOut' }, 0.55)
       // Portal rings pulse
-      .to('.machine-rings circle', { opacity: 0.8, stagger: 0.05, duration: 0.2, repeat: 1, yoyo: true, ease: 'power1.inOut' }, 0.4)
+      .to('.machine-rings circle', { opacity: 0.8, stagger: 0.08, duration: 0.35, repeat: 1, yoyo: true, ease: 'power1.inOut' }, 0.55)
       // Lid opens to reveal prompt
-      .to('.machine-lid', { opacity: 1, scaleY: 1, duration: 0.4, ease: 'power2.inOut' }, 0.6)
+      .to('.machine-lid', { opacity: 1, scaleY: 1, duration: 0.65, ease: 'power2.inOut' }, 0.85)
       // Figma select outline animates to wrap the name
       .to(selectEl, {
         attr: { inset: '-8px -12px' },
-        duration: 0.3,
+        duration: 0.5,
         ease: 'power2.out',
-      }, 0.6)
+      }, 0.85)
       // Scroll hint appears with portal
-      .to('.scroll-hint', { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 0.6)
+      .to('.scroll-hint', { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0.85)
       // Typing animation on the last prompt line
-      .to('.typed-text', { text: 'open /mind', duration: 0.6, ease: 'none' }, 0.8)
+      .to('.typed-text', { text: 'open /mind', duration: 0.9, ease: 'none' }, 1.05)
       // Prompt cursor blinks (handled by CSS)
 
     return () => bootTlRef.current?.kill()
   }, [])
 
   // One master timeline for the whole story, scrubbed by one ScrollTrigger.
-  // Scene i owns [START[i], START[i] + length) of a 32s story, so adding or
+  // Scene i owns [START[i], START[i] + length) of a 32.5s story, so adding or
   // resizing a scene only moves the beats after it.
   useEffect(() => {
     if (!pinned) return
@@ -282,34 +281,34 @@ export default function Home() {
       gsap.set(tunnels, { scale: 0.3, opacity: 0 })
       tl.to('.hero-dive', { scale: 1.06, duration: 2.6, ease: 'power1.inOut', transformOrigin: '50% 60%' }, 0.3)
         .to('.hero-words', { yPercent: -6, duration: 3.2, ease: 'none' }, 0)
-        .to('.scroll-hint', { opacity: 0, y: -10, duration: 0.4 }, 1.4)
-        .to(labelEl, { opacity: 0, duration: 0.3, ease: 'power2.in' }, START[1] - 0.9)
-        .to(tunnels, { scale: 1.4, opacity: 0.5, stagger: 0.012, duration: 0.5 }, START[1] - 1.4)
-        .to(tunnels, { scale: 9, opacity: 0, stagger: 0.01, duration: 0.6, ease: 'power2.in' }, START[1] - 0.75)
-        .to('.boot-flash', { opacity: 0.2, duration: 0.09 }, START[1] - 0.2)
-        .to('.boot-flash', { opacity: 0, duration: 0.35 }, START[1] + 0.3)
-        .to(labelEl, { opacity: 1, duration: 0.35 }, START[1] + HANDOFF)
+        .to('.scroll-hint', { opacity: 0, y: -10, duration: 0.6, ease: 'power2.inOut' }, 1.4)
+        .to(labelEl, { opacity: 0, duration: 0.45, ease: 'power2.in' }, START[1] - 0.9)
+        .to(tunnels, { scale: 1.4, opacity: 0.5, stagger: 0.03, duration: 0.65 }, START[1] - 1.4)
+        .to(tunnels, { scale: 9, opacity: 0, stagger: 0.02, duration: 0.6, ease: 'power2.in' }, START[1] - 0.75)
+        .to('.boot-flash', { opacity: 0.2, duration: 0.35 }, START[1] - 0.35)
+        .to('.boot-flash', { opacity: 0, duration: 0.5 }, START[1] + 0.1)
+        .to(labelEl, { opacity: 1, duration: 0.5 }, START[1] + HANDOFF)
 
-      // 1 Hello
+      // 1 Hello — one main group (title + squiggle), one secondary (foot + doodles).
       reveal('.hello-title .char', { opacity: 0, yPercent: 100 },
-        { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.45, ease: 'back.out(1.7)' }, START[1] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.08, duration: 0.65, ease: 'back.out(1.7)' }, START[1] + HANDOFF)
       reveal('.hello-squiggle path', { strokeDashoffset: 420 },
-        { strokeDashoffset: 0, duration: 0.6 }, START[1] + HANDOFF + 0.35)
+        { strokeDashoffset: 0, duration: 0.7 }, START[1] + HANDOFF + 0.55)
       reveal('.hello-foot p', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[1] + HANDOFF + 0.45)
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.55 }, START[1] + HANDOFF + 0.65)
       reveal('.hello-scene .doodle', { opacity: 0, scale: 0.6, rotate: -18 },
-        { opacity: 1, scale: 1, rotate: 0, stagger: 0.1, duration: 0.4, ease: 'back.out(1.7)' }, START[1] + HANDOFF + 0.5)
+        { opacity: 1, scale: 1, rotate: 0, stagger: 0.12, duration: 0.55, ease: 'back.out(1.7)' }, START[1] + HANDOFF + 0.65)
 
-      // 2 Craft
-      reveal('.craft-small', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4 }, START[2] + HANDOFF)
+      // 2 Craft — keyword is the main group; card, list and caption follow in turn.
+      reveal('.craft-small', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.55 }, START[2] + HANDOFF)
       reveal('.craft-head .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.025, duration: 0.4, ease: 'back.out(1.7)' }, START[2] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.06, duration: 0.7, ease: 'back.out(1.7)' }, START[2] + HANDOFF)
       reveal('.craft-kit', { opacity: 0, y: 40, scale: 0.94 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'back.out(1.4)' }, START[2] + HANDOFF + 0.4)
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(1.4)' }, START[2] + HANDOFF + 0.55)
       reveal('.craft-item', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[2] + HANDOFF + 0.5)
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.55 }, START[2] + HANDOFF + 0.85)
       reveal('.craft-scene .scene-caption', { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.4 }, START[2] + HANDOFF + 0.75)
+        { opacity: 1, y: 0, duration: 0.5 }, START[2] + HANDOFF + 1.0)
       // The keyword fattens through a CSS variable while it scales in. fromTo
       // pins the start at 1 — a bare .to() reads the unset variable as 0 and
       // crushes the word into a sliver.
@@ -319,64 +318,64 @@ export default function Home() {
       // 3 Beliefs — the scene pattern: pre-hide every target, reveal with .to()
       // in sequence, so nothing is ever half-in over something else.
       reveal('.belief-statement .char', { opacity: 0, yPercent: 55 },
-        { opacity: 1, yPercent: 0, stagger: 0.018, duration: 0.45, ease: 'back.out(1.7)' }, START[3] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.012, duration: 0.8, ease: 'back.out(1.7)' }, START[3] + HANDOFF)
       reveal('.belief-mega .char', { opacity: 0, yPercent: 100 },
-        { opacity: 1, yPercent: 0, stagger: 0.03, duration: 0.45, ease: 'back.out(1.6)' }, START[3] + HANDOFF + 0.95)
+        { opacity: 1, yPercent: 0, stagger: 0.05, duration: 0.75, ease: 'back.out(1.6)' }, START[3] + HANDOFF + 1.0)
       reveal('.belief-strike path', { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 0.5 }, START[3] + HANDOFF + 1.45)
+        { strokeDashoffset: 0, duration: 0.6 }, START[3] + HANDOFF + 1.5)
       reveal('.belief-row > div', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[3] + HANDOFF + 1.15)
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.6 }, START[3] + HANDOFF + 1.35)
 
-      // 4 Work — the rail reaches its last card before the scene hands over.
+      // 4 Work — title, then copy and tiles settle, then the track runs.
       reveal('.work-intro .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.025, duration: 0.4, ease: 'back.out(1.7)' }, START[4] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.08, duration: 0.7, ease: 'back.out(1.7)' }, START[4] + HANDOFF)
       reveal('.work-copy, .work-intro .scene-link', { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[4] + HANDOFF + 0.15)
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.6 }, START[4] + HANDOFF + 0.9)
       reveal('.work-tile', { opacity: 0, y: 48, scale: 0.95, rotate: -2 },
-        { opacity: 1, y: 0, scale: 1, rotate: 0, stagger: 0.12, duration: 0.5, ease: 'back.out(1.4)' }, START[4] + HANDOFF + 0.2)
+        { opacity: 1, y: 0, scale: 1, rotate: 0, stagger: 0.15, duration: 0.8, ease: 'back.out(1.4)' }, START[4] + HANDOFF + 1.2)
       reveal('.work-row', { x: 0 },
-        { x: () => getWorkRailX(), duration: START[5] - HANDOFF - (START[4] + HANDOFF + 0.5), ease: 'power1.inOut' },
-        START[4] + HANDOFF + 0.5)
+        { x: () => getWorkRailX(), duration: START[5] - HANDOFF - (START[4] + HANDOFF + 1.4), ease: 'power1.inOut' },
+        START[4] + HANDOFF + 1.4)
 
       // 5 Lab
       reveal('.lab-title .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.025, duration: 0.4, ease: 'back.out(1.7)' }, START[5] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.05, duration: 0.55, ease: 'back.out(1.7)' }, START[5] + HANDOFF)
       reveal('.lab-row', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[5] + HANDOFF + 0.1)
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.5 }, START[5] + HANDOFF + 0.45)
       reveal('.lab-scene .scene-caption', { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.4 }, START[5] + HANDOFF + 0.4)
+        { opacity: 1, y: 0, duration: 0.45 }, START[5] + HANDOFF + 0.6)
 
       // 6 Place — a short full-bleed beat: hills drift, a vehicle crosses, one line lands.
       reveal('.place-word', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.5, ease: 'power2.out' }, START[6] + HANDOFF)
-      reveal('.place-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, START[6] + HANDOFF + 0.5)
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.6, ease: 'power2.out' }, START[6] + HANDOFF)
+      reveal('.place-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, START[6] + HANDOFF + 0.95)
       tl.fromTo('.place-hills-back', { xPercent: -4 }, { xPercent: 4, duration: BEATS[6][1], ease: 'none' }, START[6])
       tl.fromTo('.place-hills-front', { xPercent: 3 }, { xPercent: -5, duration: BEATS[6][1], ease: 'none' }, START[6])
 
       // 7 Care
       reveal('.about-statement .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.018, duration: 0.45, ease: 'back.out(1.7)' }, START[7] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.015, duration: 0.8, ease: 'back.out(1.7)' }, START[7] + HANDOFF)
       reveal('.about-cols p', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[7] + HANDOFF + 0.15)
+        { opacity: 1, y: 0, stagger: 0.15, duration: 0.55 }, START[7] + HANDOFF + 0.75)
       reveal('.about-tags li', { opacity: 0, scale: 0.8 },
-        { opacity: 1, scale: 1, stagger: 0.05, duration: 0.3 }, START[7] + HANDOFF + 0.3)
+        { opacity: 1, scale: 1, stagger: 0.05, duration: 0.45 }, START[7] + HANDOFF + 0.8)
       reveal('.about-foot', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.4 }, START[7] + HANDOFF + 0.45)
+        { opacity: 1, y: 0, duration: 0.5 }, START[7] + HANDOFF + 1.1)
 
-      // 8 Contact
+      // 8 Contact — headline, then one secondary group; the email then holds.
       reveal('.contact-mega .char', { opacity: 0, yPercent: 100 },
-        { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.5, ease: 'back.out(1.7)' }, START[8] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.06, duration: 0.8, ease: 'back.out(1.7)' }, START[8] + HANDOFF)
       reveal('.contact-lede', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.4 }, START[8] + HANDOFF + 0.55)
+        { opacity: 1, y: 0, duration: 0.6 }, START[8] + HANDOFF + 0.9)
       reveal('.contact-aside', { opacity: 0, x: 20 },
-        { opacity: 1, x: 0, duration: 0.45 }, START[8] + HANDOFF + 0.6)
-      reveal('.contact-terminal', { y: 30 }, { y: 0, duration: 0.45 }, START[8] + HANDOFF + 0.65)
+        { opacity: 1, x: 0, duration: 0.6 }, START[8] + HANDOFF + 0.95)
+      reveal('.contact-terminal', { y: 30 }, { y: 0, duration: 0.6 }, START[8] + HANDOFF + 1.0)
       reveal('.contact-links a', { opacity: 0, x: -16 },
-        { opacity: 1, x: 0, stagger: 0.08, duration: 0.4 }, START[8] + HANDOFF + 0.7)
+        { opacity: 1, x: 0, stagger: 0.1, duration: 0.5 }, START[8] + HANDOFF + 1.05)
       reveal('.contact-cta', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.45 }, START[8] + HANDOFF + 0.85)
+        { opacity: 1, y: 0, duration: 0.55 }, START[8] + HANDOFF + 1.2)
       reveal('.contact-character', { opacity: 0, y: 30, rotate: -6 },
-        { opacity: 1, y: 0, rotate: 0, duration: 0.5, ease: 'back.out(1.6)' }, START[8] + HANDOFF + 0.75)
+        { opacity: 1, y: 0, rotate: 0, duration: 0.6, ease: 'back.out(1.6)' }, START[8] + HANDOFF + 1.1)
 
       // Hold the last beat and pin the timeline length to the story length.
       tl.to({ hold: 0 }, { hold: 1, duration: 0.001, ease: 'none' }, STORY - 0.001)
@@ -399,7 +398,12 @@ export default function Home() {
     // hovering mid-reveal (which read as flicker on reversal).
     const rests = START.map(start => (start === 0 ? 0 : (start + HANDOFF + 0.12) / STORY))
     let snapTimer = null
+    let lastY = 0
     const settle = () => {
+      // A slow programmatic scroll (anchor jump, rail click) can pause between
+      // frames; never snap while the position is still travelling.
+      if (Math.abs(window.scrollY - lastY) > 2) return
+      if (getLenis()?.isScrolling === 'smooth') return
       const top = scroller.getBoundingClientRect().top + window.scrollY
       const total = scroller.offsetHeight - window.innerHeight
       if (total <= 0) return
@@ -421,8 +425,9 @@ export default function Home() {
       else window.scrollTo({ top: y, behavior: 'smooth' })
     }
     const onScrollEnd = () => {
+      lastY = window.scrollY
       clearTimeout(snapTimer)
-      snapTimer = setTimeout(settle, 160)
+      snapTimer = setTimeout(settle, 220)
     }
     window.addEventListener('scroll', onScrollEnd, { passive: true })
 
@@ -496,7 +501,6 @@ export default function Home() {
             <span className="scene-label-path" aria-hidden="true">~/{slides[active].label.toLowerCase()}</span>
           </p>
 
-          {pinned && <Dust />}
           {pinned && <Cursor />}
 
           <div className="scenes">

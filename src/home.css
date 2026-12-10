@@ -134,13 +134,14 @@
     radial-gradient(circle at 88% 58%, rgba(244, 239, 231, 0.4) 0 0.7px, transparent 1.2px),
     radial-gradient(circle at 21% 68%, rgba(244, 239, 231, 0.3) 0 0.7px, transparent 1.2px),
     radial-gradient(circle at 94% 86%, rgba(244, 239, 231, 0.3) 0 0.7px, transparent 1.2px);
-  animation: twinkle 10s ease-in-out infinite alternate;
+  /* Static: a twinkling background repaints every frame through scroll. */
 }
 
 .grain {
   z-index: 30;
-  opacity: 0.2;
-  mix-blend-mode: overlay;
+  /* No blend mode: overlay forces a full-screen blend pass on every frame
+     during scroll. Plain low-opacity noise reads the same at this weight. */
+  opacity: 0.12;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
 }
 
@@ -156,7 +157,8 @@
   color: var(--fg);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 900ms var(--ease);
+  /* No CSS transition: it fired at the same moment as the GSAP colour tween,
+     running two systems at once. The state change lands on the boundary. */
 }
 
 .stage:not(.stage--hero) .machine-fx {
@@ -248,6 +250,14 @@
   visibility: visible;
 }
 
+/* Idle CSS animations (birds, tags, doodles, vehicle, blinking cursors) only
+   run in the active scene. Invisible scenes still repainted them through
+   every scroll transition. */
+.home--pinned .scene:not(.is-active),
+.home--pinned .scene:not(.is-active) * {
+  animation-play-state: paused;
+}
+
 .word {
   display: inline-block;
   white-space: nowrap;
@@ -256,7 +266,8 @@
 .char {
   display: inline-block;
   transform-origin: 50% 85%;
-  will-change: transform, opacity;
+  /* No will-change: on 100+ spans it costs a composited layer each. The
+     browser promotes the ones actually moving. */
 }
 
 .scene-inner {
@@ -563,8 +574,9 @@
   position: absolute;
   inset: -4% 0 4%;
   border-radius: 50%;
+  /* The gradient already falls off to transparent; a 46px blur filter on top
+     re-rendered on every frame the hero drifts/scales. */
   background: radial-gradient(closest-side, rgba(232, 201, 120, 0.22), rgba(232, 201, 120, 0));
-  filter: blur(46px);
 }
 
 .machine-svg {
@@ -574,7 +586,9 @@
   width: auto;
   max-width: 100%;
   filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.38));
-  transition: filter 300ms var(--ease), transform 300ms var(--ease);
+  /* Transform only: transitioning filter re-renders the big drop shadow
+     every frame the hover lasts. */
+  transition: transform 300ms var(--ease);
 }
 
 .machine-svg:hover {
@@ -636,7 +650,6 @@
   z-index: 4;
   opacity: 0;
   transform: translateY(26px) scale(0.6) rotate(-8deg);
-  will-change: transform, opacity;
 }
 
 .idea-a {
@@ -1085,17 +1098,6 @@
 .belief-strike path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-}
-
-@keyframes drawStrike {
-  from {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-  }
 }
 
 .belief-row {
