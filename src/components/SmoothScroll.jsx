@@ -17,6 +17,8 @@ export default function SmoothScroll() {
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 })
     lenisRef.current = lenis
     setLenis(lenis)
+    // Expose on window for global access (e.g., ScrollTrigger scrollerProxy)
+    if (typeof window !== 'undefined') window.lenis = lenis
 
     lenis.on('scroll', ScrollTrigger.update)
     const tick = time => lenis.raf(time * 1000)
@@ -31,6 +33,7 @@ export default function SmoothScroll() {
       lenisRef.current = null
       setLenis(null)
       setLenisMounted(false)
+      if (typeof window !== 'undefined') window.lenis = null
     }
   }, [])
 

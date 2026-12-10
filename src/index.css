@@ -1220,10 +1220,10 @@ main {
 }
 
 /* ---------- Reveal ---------- */
+/* GSAP handles all reveal animations */
 .reveal {
   opacity: 0;
   transform: translateY(22px);
-  transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
 }
 
 .reveal.is-visible {
@@ -1231,101 +1231,9 @@ main {
   transform: none;
 }
 
-/* ---------- Scene entrance ---------- */
-.scene.is-active .scene-kicker {
-  animation: riseIn 600ms var(--ease-out) both;
-}
-
-.scene.is-active .hero-name-wrap,
-.scene.is-active .belief-statement,
-.scene.is-active .about-statement,
-.scene.is-active .lab-title {
-  animation: riseIn 850ms var(--ease-out) 60ms both;
-}
-
-/* Split headings are revealed character by character in Home.jsx. Only their
-   non-split siblings animate in CSS, so a heading is never moved twice. */
-.scene.is-active .hero-words,
-.scene.is-active .hero-art,
-.scene.is-active .hello-hi,
-.scene.is-active .hello-squiggle,
-.scene.is-active .craft-small,
-.scene.is-active .craft-kit,
-.scene.is-active .work-copy,
-.scene.is-active .work-intro .scene-link,
-.scene.is-active .work-scene-head .scene-link,
-.scene.is-active .lab-head .scene-link,
-.scene.is-active .about-cols,
-.scene.is-active .contact-body {
-  animation: riseIn 850ms var(--ease-out) 150ms both;
-}
-
-.scene.is-active .hello-foot,
-.scene.is-active .about-foot {
-  animation: riseIn 800ms var(--ease-out) 240ms both;
-}
-
-.scene.is-active .hero-foot {
-  animation: riseIn 700ms var(--ease-out) 380ms both;
-}
-
-/* Supporting rows follow the statement one by one, rather than arriving as a
-   single block. `fadeUp` uses `translate` so it never fights hover transforms. */
-.scene.is-active .craft-item,
-.scene.is-active .belief-row > div,
-.scene.is-active .lab-row,
-.scene.is-active .work-tile {
-  animation: fadeUp 700ms var(--ease-out) both;
-}
-
-.scene.is-active .craft-item:nth-child(1),
-.scene.is-active .belief-row > div:nth-child(1),
-.scene.is-active .lab-row:nth-child(1),
-.scene.is-active .work-tile:nth-child(1) {
-  animation-delay: 200ms;
-}
-
-.scene.is-active .craft-item:nth-child(2),
-.scene.is-active .belief-row > div:nth-child(2),
-.scene.is-active .lab-row:nth-child(2),
-.scene.is-active .work-tile:nth-child(2) {
-  animation-delay: 280ms;
-}
-
-.scene.is-active .craft-item:nth-child(3),
-.scene.is-active .belief-row > div:nth-child(3),
-.scene.is-active .lab-row:nth-child(3),
-.scene.is-active .work-tile:nth-child(3) {
-  animation-delay: 360ms;
-}
-
-.scene.is-active .doodle {
-  animation: spin 18s linear infinite;
-}
+/* Scene entrance animations are handled by GSAP master timeline */
 
 /* ---------- Keyframes ---------- */
-@keyframes riseIn {
-  from {
-    opacity: 0;
-    transform: translateY(26px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    translate: 0 18px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
 @keyframes twinkle {
   from {
     opacity: 0.4;
@@ -1568,6 +1476,29 @@ main {
 
   .hero-foot span:last-child {
     display: none;
+  }
+
+  .scroll-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    font-family: var(--font-mono);
+    font-size: 7.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .scroll-hint i {
+    width: 12px;
+    height: 12px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4l8 8-8 8' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4l8 8-8 8' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
   }
 
   .hello-name {
