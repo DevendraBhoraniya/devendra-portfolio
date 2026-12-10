@@ -93,8 +93,8 @@
   --card-ink: #17120f;
 }
 
-.stage--about,
-.scene--about {
+.stage--care,
+.scene--care {
   --scene-bg: #55332c;
   --fg: #f7f0e4;
   --muted: rgba(247, 240, 228, 0.65);
@@ -528,7 +528,8 @@
   display: flex;
   justify-content: space-between;
   width: min(82%, 1040px);
-  margin: clamp(-2px, -0.4vh, 0px) auto 0;
+  /* Clears the selection box: its bottom border sat across the tag text. */
+  margin: clamp(16px, 2.4vh, 28px) auto 0;
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(13px, 1.55vw, 26px);
@@ -908,7 +909,9 @@
 .craft-word {
   font-size: clamp(56px, 12.4vw, 182px);
   /* The timeline fattens the keyword through --wg (Anton is not variable,
-     so a horizontal stretch reads as added weight). */
+     so a horizontal stretch reads as added weight). The variable must have
+     a declared start value or GSAP tweens it from 0 and crushes the word. */
+  --wg: 1;
   transform: scaleX(var(--wg, 1));
   transform-origin: left center;
   will-change: transform;
@@ -1171,8 +1174,8 @@
   overflow: hidden;
   /* Cards leave through the left edge under a wide fade, so the cut reads as
      a rail, not a clipped card. */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 97%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 97%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 96%, transparent 100%);
 }
 
 .work-row {

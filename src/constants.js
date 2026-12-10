@@ -6,7 +6,7 @@ export const slides = [
   { id: 'work', label: 'Work' },
   { id: 'lab', label: 'Lab' },
   { id: 'place', label: 'Place' },
-  { id: 'about', label: 'About' },
+  { id: 'care', label: 'Care' },
   { id: 'contact', label: 'Contact' },
 ]
 
