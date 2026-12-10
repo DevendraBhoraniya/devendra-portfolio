@@ -1446,10 +1446,6 @@ main {
     height: auto;
   }
 
-  .scene.is-active .hero-dive {
-    animation: riseIn 900ms var(--ease-out) 180ms both;
-  }
-
   .machine-idea,
   .boot-flash,
   .dive-tint,
