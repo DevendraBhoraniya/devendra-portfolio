@@ -219,7 +219,6 @@
   opacity: 0;
   visibility: hidden;
   transform: translateY(26px) scale(0.994);
-  transition: opacity 550ms var(--ease), transform 850ms var(--ease-out), visibility 550ms;
   pointer-events: none;
 }
 
@@ -228,6 +227,7 @@
   visibility: visible;
   transform: none;
   pointer-events: auto;
+  /* GSAP handles all transitions */
 }
 
 /* Desktop stage: GSAP owns the scene transform/opacity, so no CSS transitions,
@@ -1118,7 +1118,6 @@
   border-radius: 13px;
   background: var(--card);
   color: var(--card-ink);
-  transition: transform 300ms var(--ease), box-shadow 300ms var(--ease);
 }
 
 .work-tile:hover {
@@ -1666,6 +1665,30 @@
 .contact-built {
   margin-top: 22px;
   opacity: 0.65;
+}
+
+.contact-cta {
+  text-align: center;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hair);
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.contact-cta-title {
+  font-family: var(--font-mega);
+  font-size: clamp(24px, 4vw, 40px);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.contact-cta-sub {
+  color: var(--muted);
+  font-size: clamp(13px, 1.2vw, 16px);
+  line-height: 1.5;
 }
 
 /* ---------- Terminal (inside computer screen) ---------- */
