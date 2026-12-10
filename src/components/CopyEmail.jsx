@@ -45,7 +45,7 @@ export default function CopyEmail({ large = false }) {
 
   return (
     <div className={`mail-row${large ? ' mail-row--large' : ''}`}>
-      <a href={`mailto:${site.email}`} className="mail-link">
+      <a href={`mailto:${site.email}`} className="mail-link" data-cursor="write">
         {site.email}
       </a>
       <button type="button" className="copy-btn" onClick={copy} aria-label="Copy email address">

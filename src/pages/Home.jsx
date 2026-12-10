@@ -11,6 +11,9 @@ import HeroMachine from '../components/HeroMachine'
 import SplitText from '../components/SplitText'
 import StatusBadge from '../components/StatusBadge'
 import CopyEmail from '../components/CopyEmail'
+import Character from '../components/Character'
+import Cursor from '../components/Cursor'
+import Dust from '../components/Dust'
 import { getLenis } from '../lib/lenis'
 import usePageMeta from '../hooks/usePageMeta'
 import { slides, SLIDE_COUNT } from '../constants'
@@ -18,29 +21,45 @@ import { slides, SLIDE_COUNT } from '../constants'
 gsap.registerPlugin(ScrollTrigger, TextPlugin)
 
 const pinQuery = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
-const STEP = 1.18
 
-// One timing language for every scene change. The movement changes per chapter
-// (sideways for the rails, a lift for stacked sections, a push for type-led
-// statements) but the durations and easing stay shared.
-const MOTION = {
-  enter: 0.8,
-  exit: 0.22,
-  bg: 0.6,
-  ease: 'expo.out',
-  exitEase: 'power2.out',
-  bgEase: 'power2.out',
+// Story map, in seconds of scroll. Scene i owns [START[i], START[i] + length).
+// A 4.5s hero, then 3–4s per scene: 28s of story, 33vh of scroll per second.
+const BEATS = [
+  ['hero', 4.2],
+  ['hello', 2.8],
+  ['craft', 3],
+  ['beliefs', 3.2],
+  ['work', 4],
+  ['lab', 2.5],
+  ['place', 2.8],
+  ['about', 2.8],
+  ['contact', 3.4],
+]
+const STORY = BEATS.reduce((sum, [, seconds]) => sum + seconds, 0)
+const START = BEATS.reduce((starts, beat, i) => {
+  starts.push(i === 0 ? 0 : starts[i - 1] + BEATS[i - 1][1])
+  return starts
+}, [])
+const SCENE_VH = 33
+// Half of a scene change, on each side of the boundary: the outgoing scene is
+// gone by the time the incoming one starts, and only colour is allowed to
+// overlap, so two scenes are never visible at once.
+const HANDOFF = 0.62
+
+const INTRO_KEY = 'devendra:intro-seen'
+const introSeen = () => {
+  try {
+    return sessionStorage.getItem(INTRO_KEY) === '1'
+  } catch {
+    return false
+  }
 }
-
-const sceneMotions = {
-  0: { enter: { opacity: 0, scale: 1.05, yPercent: 2 }, exit: { opacity: 0, scale: 1.12, yPercent: -3 } },
-  1: { enter: { opacity: 0, scale: 1.05, yPercent: 2 }, exit: { opacity: 0, scale: 1.08, xPercent: -4 } },
-  2: { enter: { opacity: 0, xPercent: 8 }, exit: { opacity: 0, xPercent: -6 } },
-  3: { enter: { opacity: 0, scale: 0.92 }, exit: { opacity: 0, scale: 1.1 } },
-  4: { enter: { opacity: 0, xPercent: 7 }, exit: { opacity: 0, xPercent: -6 } },
-  5: { enter: { opacity: 0, yPercent: 7 }, exit: { opacity: 0, yPercent: -5 } },
-  6: { enter: { opacity: 0, scale: 1.04, yPercent: 2 }, exit: { opacity: 0, scale: 0.96 } },
-  7: { enter: { opacity: 0, yPercent: 5, scale: 0.97 }, exit: { opacity: 0, scale: 1.12 } },
+const rememberIntro = () => {
+  try {
+    sessionStorage.setItem(INTRO_KEY, '1')
+  } catch {
+    /* storage disabled: the intro simply plays again */
+  }
 }
 
 const craft = [
@@ -78,13 +97,14 @@ export default function Home() {
 
   const scrollRef = useRef(null)
   const bootTlRef = useRef(null)
+  const cursorHanded = useRef(false)
 
   // Work rail helper - defined at component level so it's always available
   const getWorkRailX = () => {
     const row = document.querySelector('.work-row')
     const rail = document.querySelector('.work-rail')
     if (!row || !rail) return 0
-    return -Math.max(0, row.scrollWidth - rail.clientWidth + 24)
+    return -Math.max(0, row.scrollWidth - rail.clientWidth + 48)
   }
 
   useEffect(() => {
@@ -94,27 +114,33 @@ export default function Home() {
     return () => mq.removeEventListener('change', update)
   }, [])
 
-  // Boot sequence on mount (time-based, not scroll-triggered)
+  // Boot sequence on mount (time-based, not scroll-triggered). There is no boot
+  // on the stacked fallback, and returning visitors skip straight to the end.
   useEffect(() => {
-    // Force initial state BEFORE timeline creation - use immediateRender: true
-    gsap.set('.machine-lid', { svgOrigin: '400 142', immediateRender: true })
-    gsap.set('.machine-boot', { opacity: 1, immediateRender: true })
-    gsap.set('.machine-screen', { opacity: 0, immediateRender: true })
-    gsap.set('.machine-lid', { opacity: 0, scaleY: 1, immediateRender: true })
+    if (!window.matchMedia(pinQuery).matches) return
+
+    gsap.set('.machine-lid', { svgOrigin: '400 142' })
+    gsap.set('.boot-line', { opacity: 0, y: 8 })
+    gsap.set('.machine-boot', { opacity: 1 })
+    gsap.set('.machine-screen', { opacity: 0 })
+    gsap.set('.machine-lid', { opacity: 0, scaleY: 1 })
+    gsap.set('.scroll-hint', { opacity: 0, y: 20 })
 
     const selectEl = document.querySelector('.hero-select')
-    if (selectEl) gsap.set(selectEl, { attr: { inset: '-8px -8px' }, immediateRender: true })
+    if (selectEl) gsap.set(selectEl, { attr: { inset: '-8px -8px' } })
 
-    // Set initial state for scroll-hint (hidden, below)
-    gsap.set('.scroll-hint', { opacity: 0, y: 20, immediateRender: true })
+    if (introSeen()) {
+      gsap.set('.boot-line', { opacity: 1, y: 0 })
+      gsap.set('.machine-boot', { opacity: 0 })
+      gsap.set('.machine-screen', { opacity: 1 })
+      gsap.set('.machine-lid', { opacity: 1, scaleY: 1 })
+      gsap.set('.scroll-hint', { opacity: 1, y: 0 })
+      gsap.set('.typed-text', { text: 'open /mind' })
+      if (selectEl) gsap.set(selectEl, { attr: { inset: '-8px -12px' } })
+      return
+    }
 
-    // Set initial state for work tiles (hidden, below, scaled down) - animated in via timeline
-    gsap.set('.work-tile', { opacity: 0, y: 40, scale: 0.95, immediateRender: true })
-
-    // Set initial state for contact CTA (hidden, below) - animated in via timeline
-    gsap.set('.contact-cta', { opacity: 0, y: 20, immediateRender: true })
-
-    // Boot timeline - plays automatically on mount (~3s total)
+    // Boot timeline - plays automatically on mount (~1.4s total)
     bootTlRef.current = gsap.timeline({
       defaults: { ease: 'power2.out', immediateRender: true },
     })
@@ -144,23 +170,23 @@ export default function Home() {
     return () => bootTlRef.current?.kill()
   }, [])
 
-  // One master timeline for the whole story. Scene i owns timeline time
-  // [i, i + 1], so the timeline lasts exactly SLIDE_COUNT and one unit of
-  // scroll progress equals one unit of story. ScrollTrigger scrubs it, so a
-  // new scene only shifts the positions of the ones after it.
+  // One master timeline for the whole story, scrubbed by one ScrollTrigger.
+  // Scene i owns [START[i], START[i] + length) of a 28s story, so adding or
+  // resizing a scene only moves the beats after it.
   useEffect(() => {
     if (!pinned) return
     const scroller = scrollRef.current
     if (!scroller) return
 
-    const sceneEls = [...document.querySelectorAll('.scene')]
-    const tunnels = [...document.querySelectorAll('.tunnel i')]
-    const stageEl = document.querySelector('.stage')
-    const machineEl = document.querySelector('.machine-svg')
+    const sceneEls = [...scroller.querySelectorAll('.scene')]
+    const tunnels = [...scroller.querySelectorAll('.tunnel i')]
+    const stageEl = scroller.querySelector('.stage')
+    const machineEl = scroller.querySelector('.machine-svg')
+    const labelEl = scroller.querySelector('.scene-label')
 
     // Colour pacing mirrors the CSS palette, but is driven by the timeline so
     // scenes shift colour during the handoff instead of snapping on a class.
-    const sceneBg = ['#191411', '#121c18', '#e8c978', '#211a16', '#5c6a50', '#ded2bf', '#55332c', '#171310']
+    const sceneBg = ['#191411', '#121c18', '#e8c978', '#211a16', '#5c6a50', '#ded2bf', '#14343b', '#55332c', '#171310']
     const portalTo = color => ({
       '--hm-portal-0': color,
       '--hm-portal-46': color,
@@ -168,16 +194,44 @@ export default function Home() {
       '--hm-portal-100': color,
     })
 
+    // The stage is a fixed panel, so a short viewport gets a smaller content
+    // scale instead of clipped scenes. CSS owns the actual fit.
+    let lastFit = 0
+    const fitStage = () => {
+      if (!stageEl) return
+      const fit = Number(Math.max(0.78, Math.min(1, stageEl.clientHeight / 780)).toFixed(3))
+      if (fit === lastFit) return
+      lastFit = fit
+      stageEl.style.setProperty('--fit', String(fit))
+      ScrollTrigger.refresh()
+    }
+
+    const handoffCursor = () => {
+      if (cursorHanded.current) return
+      const target = scroller.querySelector('.contact-scene .mail-link')
+      if (!target) return
+      const rect = target.getBoundingClientRect()
+      if (!rect.width) return
+      cursorHanded.current = true
+      window.dispatchEvent(new CustomEvent('cursor:handoff', {
+        detail: { x: rect.left + Math.min(rect.width / 2, 120), y: rect.top + rect.height / 2, text: 'say hi' },
+      }))
+    }
+
     const sync = progress => {
-      const next = Math.min(SLIDE_COUNT - 1, Math.floor(progress * SLIDE_COUNT))
+      const time = progress * STORY
+      let next = 0
+      for (let i = 0; i < SLIDE_COUNT; i++) if (time >= START[i] - 1e-4) next = i
       setActive(current => (current === next ? current : next))
-      const rail = document.querySelector('.rail-line')
+      const rail = scroller.querySelector('.rail-line')
       if (rail) gsap.set(rail, { '--rail-progress': progress })
-      document.querySelectorAll('.scene-rail button').forEach((btn, i) => {
+      scroller.querySelectorAll('.scene-rail button').forEach((btn, i) => {
         const isActive = i === next
         btn.classList.toggle('is-active', isActive)
         btn.setAttribute('aria-current', isActive ? 'true' : 'false')
       })
+      if (time >= START[SLIDE_COUNT - 1] + 2) handoffCursor()
+      if (next > 0) rememberIntro()
     }
 
     const ctx = gsap.context(() => {
@@ -190,100 +244,140 @@ export default function Home() {
         tl.to(pick(sel), to, at)
       }
 
-      slides.forEach((slide, i) => tl.addLabel(slide.id, i))
+      slides.forEach((slide, i) => tl.addLabel(slide.id, START[i]))
 
-      // Scene containers crossfade: the outgoing scene leaves over the last
-      // 0.18 of its unit while the incoming one arrives over the same window.
+      // Handoff: the outgoing scene finishes exactly where the incoming one
+      // starts, so only one scene holds the frame at a time. The hero exit is
+      // the single hard dive; everything else is depth + a short drift.
       sceneEls.forEach((el, i) => {
         if (i === 0) {
-          tl.set(el, { opacity: 1, xPercent: 0, yPercent: 0, scale: 1 }, 0)
+          tl.set(el, { opacity: 1, scale: 1, yPercent: 0 }, 0)
         } else {
           tl.fromTo(
             el,
-            sceneMotions[i].enter,
-            { opacity: 1, xPercent: 0, yPercent: 0, scale: 1, duration: 0.18, ease: MOTION.ease },
-            i - 0.18,
+            { opacity: 0, scale: 0.96, yPercent: 1.5 },
+            { opacity: 1, scale: 1, yPercent: 0, duration: HANDOFF, ease: 'power2.inOut' },
+            START[i],
           )
         }
-        if (i < SLIDE_COUNT - 1) {
-          tl.to(el, { ...sceneMotions[i].exit, duration: 0.18, ease: MOTION.exitEase }, i + 0.82)
+        if (i === 0) {
+          tl.to(el, { scale: 22, yPercent: 0, duration: HANDOFF, ease: 'expo.in', transformOrigin: '50% 56%' }, START[1] - HANDOFF)
+          tl.set(el, { opacity: 0 }, START[1])
+        } else if (i < SLIDE_COUNT - 1) {
+          tl.to(el, { opacity: 0, scale: 1.04, yPercent: -1.5, duration: HANDOFF, ease: 'power2.inOut' }, START[i + 1] - HANDOFF)
         }
       })
 
-      // Colour handoffs land exactly when the next scene does.
-      for (let i = 0; i < SLIDE_COUNT - 1; i++) {
-        tl.to(stageEl, { backgroundColor: sceneBg[i + 1], duration: 0.18, ease: 'power2.inOut' }, i + 0.82)
-        tl.to(machineEl, { ...portalTo(sceneBg[i + 1]), duration: 0.18, ease: 'power2.inOut' }, i + 0.82)
+      // Colour is the only thing allowed to ride across a boundary.
+      for (let i = 1; i < SLIDE_COUNT; i++) {
+        tl.to(stageEl, { backgroundColor: sceneBg[i], duration: HANDOFF * 2, ease: 'power2.inOut' }, START[i] - HANDOFF)
+        tl.to(machineEl, { ...portalTo(sceneBg[i]), duration: HANDOFF * 2, ease: 'power2.inOut' }, START[i] - HANDOFF)
       }
 
-      // 0 Intro â€” dive out through the tunnel of rings.
+      // 0 Intro — the name holds, the panel drifts, then one dive out through
+      // the screen. The section label rides above it and gets out of the way.
       gsap.set(tunnels, { scale: 0.12, opacity: 0 })
-      tl.to(tunnels, { scale: 1.1, opacity: 0.5, stagger: 0.012, duration: 0.3 }, 0.5)
-        .to(tunnels, { scale: 8, opacity: 0, stagger: 0.01, duration: 0.2, ease: 'power2.in' }, 0.8)
-        .to('.boot-flash', { opacity: 0.18, duration: 0.06 }, 0.84)
-        .to('.boot-flash', { opacity: 0, duration: 0.12 }, 0.9)
+      tl.to('.hero-dive', { scale: 1.06, duration: 2.6, ease: 'power1.inOut', transformOrigin: '50% 60%' }, 0.3)
+        .to('.hero-words', { yPercent: -6, duration: 3.2, ease: 'none' }, 0)
+        .to('.scroll-hint', { opacity: 0, y: -10, duration: 0.4 }, 1.4)
+        .to(labelEl, { opacity: 0, duration: 0.3, ease: 'power2.in' }, START[1] - 0.9)
+        .to(tunnels, { scale: 1.1, opacity: 0.5, stagger: 0.012, duration: 0.5 }, START[1] - 1.5)
+        .to(tunnels, { scale: 8, opacity: 0, stagger: 0.01, duration: 0.55, ease: 'power2.in' }, START[1] - 0.85)
+        .to('.boot-flash', { opacity: 0.2, duration: 0.09 }, START[1] - 0.3)
+        .to('.boot-flash', { opacity: 0, duration: 0.35 }, START[1] - 0.05)
+        .to(labelEl, { opacity: 1, duration: 0.35 }, START[1] + HANDOFF)
 
       // 1 Hello
       reveal('.hello-title .char', { opacity: 0, yPercent: 100 },
-        { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.34, ease: 'back.out(1.5)' }, 0.96)
-      reveal('.hello-squiggle path', { strokeDashoffset: 420 }, { strokeDashoffset: 0, duration: 0.4 }, 1.04)
-      reveal('.hello-foot p', { opacity: 0, y: 24 }, { opacity: 1, y: 0, stagger: 0.06, duration: 0.3 }, 1.08)
+        { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.45, ease: 'back.out(1.7)' }, START[1] + HANDOFF)
+      reveal('.hello-squiggle path', { strokeDashoffset: 420 },
+        { strokeDashoffset: 0, duration: 0.6 }, START[1] + HANDOFF + 0.15)
+      reveal('.hello-foot p', { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[1] + HANDOFF + 0.2)
       reveal('.hello-scene .doodle', { opacity: 0, scale: 0.6, rotate: -18 },
-        { opacity: 1, scale: 1, rotate: 0, stagger: 0.08, duration: 0.32, ease: 'back.out(1.7)' }, 1.1)
+        { opacity: 1, scale: 1, rotate: 0, stagger: 0.1, duration: 0.4, ease: 'back.out(1.7)' }, START[1] + HANDOFF + 0.25)
 
       // 2 Craft
       reveal('.craft-head .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.32, ease: 'back.out(1.5)' }, 1.96)
-      reveal('.craft-kit', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4 }, 2.04)
-      reveal('.craft-item', { opacity: 0, y: 30 }, { opacity: 1, y: 0, stagger: 0.06, duration: 0.3 }, 2.08)
-      reveal('.craft-scene .scene-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 }, 2.16)
+        { opacity: 1, yPercent: 0, stagger: 0.025, duration: 0.4, ease: 'back.out(1.7)' }, START[2] + HANDOFF)
+      reveal('.craft-kit', { opacity: 0, y: 40, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'back.out(1.4)' }, START[2] + HANDOFF + 0.15)
+      reveal('.craft-item', { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[2] + HANDOFF + 0.2)
+      reveal('.craft-scene .scene-caption', { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.4 }, START[2] + HANDOFF + 0.45)
+      // The keyword fattens through a CSS variable while it scales in.
+      tl.to('.craft-word', { '--wg': 1.16, duration: 1.6, ease: 'power2.inOut' }, START[2] + HANDOFF + 0.1)
 
       // 3 Beliefs
       reveal('.belief-statement .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.015, duration: 0.34, ease: 'back.out(1.5)' }, 2.96)
+        { opacity: 1, yPercent: 0, stagger: 0.018, duration: 0.45, ease: 'back.out(1.7)' }, START[3] + HANDOFF)
       reveal('.belief-mega .char', { opacity: 0, yPercent: 100 },
-        { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.34, ease: 'back.out(1.6)' }, 3.04)
-      reveal('.belief-strike path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.4 }, 3.1)
-      reveal('.belief-row > div', { opacity: 0, y: 30 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.3 }, 3.12)
+        { opacity: 1, yPercent: 0, stagger: 0.03, duration: 0.45, ease: 'back.out(1.6)' }, START[3] + HANDOFF + 0.2)
+      reveal('.belief-strike path', { strokeDashoffset: 1 },
+        { strokeDashoffset: 0, duration: 0.5 }, START[3] + HANDOFF + 0.5)
+      reveal('.belief-row > div', { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[3] + HANDOFF + 0.45)
 
-      // 4 Work â€” the rail runs to its end, then the scene hands over to Lab.
+      // 4 Work — the rail reaches its last card before the scene hands over.
       reveal('.work-intro .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.3, ease: 'back.out(1.5)' }, 3.96)
-      reveal('.work-copy, .work-intro .scene-link', { opacity: 0, y: 20 }, { opacity: 1, y: 0, stagger: 0.06, duration: 0.3 }, 4.04)
-      reveal('.work-tile', { opacity: 0, y: 40, scale: 0.95 },
-        { opacity: 1, y: 0, scale: 1, stagger: 0.06, duration: 0.4, ease: 'back.out(1.4)' }, 4.06)
-      reveal('.work-row', { x: 0 }, { x: () => getWorkRailX(), duration: 0.68, ease: 'power1.inOut' }, 4.1)
+        { opacity: 1, yPercent: 0, stagger: 0.025, duration: 0.4, ease: 'back.out(1.7)' }, START[4] + HANDOFF)
+      reveal('.work-copy, .work-intro .scene-link', { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[4] + HANDOFF + 0.15)
+      reveal('.work-tile', { opacity: 0, y: 48, scale: 0.95, rotate: -2 },
+        { opacity: 1, y: 0, scale: 1, rotate: 0, stagger: 0.12, duration: 0.5, ease: 'back.out(1.4)' }, START[4] + HANDOFF + 0.2)
+      reveal('.work-row', { x: 0 },
+        { x: () => getWorkRailX(), duration: START[5] - HANDOFF - (START[4] + HANDOFF + 0.5), ease: 'power1.inOut' },
+        START[4] + HANDOFF + 0.5)
 
       // 5 Lab
       reveal('.lab-title .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.3, ease: 'back.out(1.5)' }, 4.96)
-      reveal('.lab-row', { opacity: 0, y: 30 }, { opacity: 1, y: 0, stagger: 0.07, duration: 0.3 }, 5.06)
-      reveal('.lab-scene .scene-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 }, 5.2)
+        { opacity: 1, yPercent: 0, stagger: 0.025, duration: 0.4, ease: 'back.out(1.7)' }, START[5] + HANDOFF)
+      reveal('.lab-row', { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[5] + HANDOFF + 0.15)
+      reveal('.lab-scene .scene-caption', { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.4 }, START[5] + HANDOFF + 0.4)
 
-      // 6 About
+      // 6 Place — a short full-bleed beat: hills drift, a vehicle crosses, one line lands.
+      reveal('.place-word', { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.5, ease: 'power2.out' }, START[6] + HANDOFF)
+      reveal('.place-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, START[6] + HANDOFF + 0.5)
+      tl.fromTo('.place-hills-back', { xPercent: -4 }, { xPercent: 4, duration: BEATS[6][1], ease: 'none' }, START[6])
+      tl.fromTo('.place-hills-front', { xPercent: 3 }, { xPercent: -5, duration: BEATS[6][1], ease: 'none' }, START[6])
+
+      // 7 About
       reveal('.about-statement .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.015, duration: 0.34, ease: 'back.out(1.5)' }, 5.96)
-      reveal('.about-cols p', { opacity: 0, y: 30 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.32 }, 6.06)
-      reveal('.about-tags li', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, stagger: 0.04, duration: 0.26 }, 6.14)
-      reveal('.about-foot', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 }, 6.2)
+        { opacity: 1, yPercent: 0, stagger: 0.018, duration: 0.45, ease: 'back.out(1.7)' }, START[7] + HANDOFF)
+      reveal('.about-cols p', { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4 }, START[7] + HANDOFF + 0.15)
+      reveal('.about-tags li', { opacity: 0, scale: 0.8 },
+        { opacity: 1, scale: 1, stagger: 0.05, duration: 0.3 }, START[7] + HANDOFF + 0.3)
+      reveal('.about-foot', { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.4 }, START[7] + HANDOFF + 0.45)
 
-      // 7 Contact
+      // 8 Contact
       reveal('.contact-mega .char', { opacity: 0, yPercent: 100 },
-        { opacity: 1, yPercent: 0, stagger: 0.012, duration: 0.4, ease: 'back.out(1.7)' }, 6.96)
-      reveal('.contact-lede', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32 }, 7.06)
-      reveal('.contact-aside', { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.34 }, 7.08)
-      reveal('.contact-terminal', { y: 30 }, { y: 0, duration: 0.36 }, 7.1)
-      reveal('.contact-links a', { opacity: 0, x: -16 }, { opacity: 1, x: 0, stagger: 0.05, duration: 0.3 }, 7.14)
-      reveal('.contact-cta', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.34 }, 7.22)
+        { opacity: 1, yPercent: 0, stagger: 0.02, duration: 0.5, ease: 'back.out(1.7)' }, START[8] + HANDOFF)
+      reveal('.contact-lede', { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.4 }, START[8] + HANDOFF + 0.2)
+      reveal('.contact-aside', { opacity: 0, x: 20 },
+        { opacity: 1, x: 0, duration: 0.45 }, START[8] + HANDOFF + 0.25)
+      reveal('.contact-terminal', { y: 30 }, { y: 0, duration: 0.45 }, START[8] + HANDOFF + 0.3)
+      reveal('.contact-links a', { opacity: 0, x: -16 },
+        { opacity: 1, x: 0, stagger: 0.08, duration: 0.4 }, START[8] + HANDOFF + 0.35)
+      reveal('.contact-cta', { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.45 }, START[8] + HANDOFF + 0.5)
+      reveal('.contact-character', { opacity: 0, y: 30, rotate: -6 },
+        { opacity: 1, y: 0, rotate: 0, duration: 0.5, ease: 'back.out(1.6)' }, START[8] + HANDOFF + 0.4)
 
       // Hold the last beat and pin the timeline length to the story length.
-      tl.to({ hold: 0 }, { hold: 1, duration: 0.001, ease: 'none' }, SLIDE_COUNT - 0.001)
+      tl.to({ hold: 0 }, { hold: 1, duration: 0.001, ease: 'none' }, STORY - 0.001)
 
       ScrollTrigger.create({
         trigger: scroller,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: true,
+        scrub: 1.2,
         animation: tl,
         invalidateOnRefresh: true,
         onUpdate: self => sync(self.progress),
@@ -292,7 +386,13 @@ export default function Home() {
       sync(tl.progress())
     }, scroller)
 
+    fitStage()
+    window.addEventListener('resize', fitStage)
+
     return () => {
+      window.removeEventListener('resize', fitStage)
+      stageEl?.style.removeProperty('--fit')
+      cursorHanded.current = false
       ctx.revert()
     }
   }, [pinned])
@@ -305,10 +405,17 @@ export default function Home() {
       return
     }
     const total = scroller.scrollHeight - window.innerHeight
-    const y = index === 0 ? scroller.offsetTop : scroller.offsetTop + ((index + 0.4) / SLIDE_COUNT) * total
+    // Land just inside the scene, after its enter transition.
+    const at = index === 0 ? 0 : (START[index] + HANDOFF + 0.15) / STORY
+    const y = scroller.offsetTop + at * total
     const lenis = getLenis()
     if (lenis) lenis.scrollTo(y)
     else window.scrollTo({ top: y, behavior: 'smooth' })
+  }
+
+  const skipIntro = () => {
+    rememberIntro()
+    goToScene(1)
   }
 
   const sceneProps = index => {
@@ -324,7 +431,7 @@ export default function Home() {
 
   return (
     <div className={pinned ? 'home home--pinned' : 'home'}>
-      <div className="home-scroll" ref={scrollRef} style={pinned ? { height: `${SLIDE_COUNT * STEP * 100}vh` } : undefined}>
+      <div className="home-scroll" ref={scrollRef} style={pinned ? { height: `${STORY * SCENE_VH}vh` } : undefined}>
         <div className={`stage stage--${slides[active].id}`}>
           <Header variant="stage" />
           <div className="stars" aria-hidden="true" />
@@ -340,6 +447,15 @@ export default function Home() {
           <div className="vignette" aria-hidden="true" />
           <div className="boot-flash" aria-hidden="true" />
           <div className="grain" aria-hidden="true" />
+
+          {/* Section label lives above the scenes, so it can never sit on top
+              of a headline that is sliding in. */}
+          <p className="scene-label">
+            <span className="scene-label-path" aria-hidden="true">~/{slides[active].label.toLowerCase()}</span>
+          </p>
+
+          {pinned && <Dust />}
+          {pinned && <Cursor />}
 
           <div className="scenes">
             <section {...sceneProps(0)} aria-label="Introduction">
@@ -360,7 +476,7 @@ export default function Home() {
                       <i className="h h--br" />
                     </span>
                     <span className="hero-select-label" aria-hidden="true">just a developer</span>
-                    <h1 className="hero-name">Devendra</h1>
+                    <h1 className="hero-name" data-cursor="you">Devendra</h1>
                     <span className="hero-cursor" aria-hidden="true">
                       <svg viewBox="0 0 22 24"><path d="M2 2 L2 20 L7 15.5 L10.5 22.5 L13.5 21 L10 14 L17 14 Z" fill="#e8c978" stroke="#17120f" strokeWidth="1.5" strokeLinejoin="round" /></svg>
                       <b>you</b>
@@ -385,11 +501,13 @@ export default function Home() {
                     <span className="machine-idea idea-c" />
                     <span className="machine-idea idea-d">⌘</span>
                   </div>
+                  <Character className="hero-character" />
                 </div>
 
                 <div className="hero-foot">
                   <span className="scroll-hint">SCROLL TO DIVE <i /></span>
                   <span>Frontend developer · Ahmedabad, India</span>
+                  <button type="button" className="skip-intro" onClick={skipIntro}>Skip intro</button>
                 </div>
               </div>
             </section>
@@ -480,7 +598,7 @@ export default function Home() {
                   <SplitText text="A website should do its job before it tries to win an award." />
                 </h2>
                 <p className="belief-mega" aria-hidden="true">
-                  <SplitText text="No filler." />
+                  <SplitText amp text="No filler." />
                   <svg className="belief-strike" viewBox="0 0 400 24" preserveAspectRatio="none">
                     <path d="M4 15 C 60 6, 120 8, 176 13 S 292 18, 396 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" pathLength="1" vectorEffect="non-scaling-stroke" />
                   </svg>
@@ -594,10 +712,41 @@ export default function Home() {
               </div>
             </section>
 
-            <section {...sceneProps(6)} aria-label="About">
-              <div className="scene-inner about-scene">
+            <section {...sceneProps(6)} aria-label="Where I am">
+              <div className="scene-inner place-scene">
+                <div className="place-sky" aria-hidden="true">
+                  <svg className="place-hills-back" viewBox="0 0 1200 300" preserveAspectRatio="none">
+                    <path d="M0 220 Q180 120 380 200 T760 190 T1200 210 L1200 300 L0 300 Z" fill="rgba(238,243,236,0.16)" />
+                  </svg>
+                  <svg className="place-hills-front" viewBox="0 0 1200 300" preserveAspectRatio="none">
+                    <path d="M0 260 Q220 170 460 240 T900 235 T1200 255 L1200 300 L0 300 Z" fill="rgba(23,18,15,0.35)" />
+                  </svg>
+                  <svg className="place-vehicle" viewBox="0 0 220 110" aria-hidden="true">
+                    <path d="M18 78 L18 58 Q18 46 34 46 L74 46 Q88 46 96 34 L112 34 Q124 34 130 46 L150 46 Q166 46 172 58 L196 62 Q206 64 206 74 L206 78 Q206 86 196 86 L28 86 Q18 86 18 78 Z" fill="#e8c978" stroke="#17120f" strokeWidth="4" />
+                    <rect x="100" y="20" width="52" height="26" rx="6" fill="#f4efe7" stroke="#17120f" strokeWidth="4" />
+                    <circle className="place-wheel" cx="58" cy="88" r="16" fill="#f4efe7" stroke="#17120f" strokeWidth="4" />
+                    <circle className="place-wheel" cx="162" cy="88" r="16" fill="#f4efe7" stroke="#17120f" strokeWidth="4" />
+                    <circle cx="58" cy="88" r="4" fill="#17120f" />
+                    <circle cx="162" cy="88" r="4" fill="#17120f" />
+                  </svg>
+                </div>
                 <p className="scene-kicker">
                   <span className="scene-chapter">07</span>
+                  <span>~/place</span>
+                </p>
+                <h2 className="place-line">
+                  {['Based', 'in', 'Ahmedabad', '—', 'working', 'with', 'people', 'anywhere.'].map(word => (
+                    <span className="place-word" key={word}>{word}</span>
+                  ))}
+                </h2>
+                <p className="place-caption scene-caption">IST evenings, UTC mornings. The door is open for good projects.</p>
+              </div>
+            </section>
+
+            <section {...sceneProps(7)} aria-label="About">
+              <div className="scene-inner about-scene">
+                <p className="scene-kicker">
+                  <span className="scene-chapter">08</span>
                   <span>~/about</span>
                 </p>
                 <h2 className="about-statement" aria-label="Frontend first. Honest about the rest.">
@@ -624,7 +773,7 @@ export default function Home() {
               </div>
             </section>
 
-            <section {...sceneProps(7)} aria-label="Contact">
+            <section {...sceneProps(8)} aria-label="Contact">
               <div className="scene-inner contact-scene">
                 <div className="contact-orbit" aria-hidden="true">
                   <i />
@@ -632,7 +781,7 @@ export default function Home() {
                   <i />
                 </div>
                 <p className="scene-kicker">
-                  <span className="scene-chapter">08</span>
+                  <span className="scene-chapter">09</span>
                   <span>~/contact</span>
                 </p>
                 <h2 className="contact-mega" aria-label="Let's talk.">
@@ -655,6 +804,7 @@ export default function Home() {
                     </div>
                   </div>
                   <div className="contact-aside">
+                    <Character pose="point" className="contact-character" />
                     <div className="contact-terminal" aria-hidden="true">
                       <span className="contact-terminal-bar">
                         <i /><i /><i />

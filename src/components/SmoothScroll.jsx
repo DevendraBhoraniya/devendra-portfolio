@@ -14,7 +14,7 @@ export default function SmoothScroll() {
     if (isLenisMounted()) return
 
     setLenisMounted(true)
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 })
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 })
     lenisRef.current = lenis
     setLenis(lenis)
     // Expose on window for global access (e.g., ScrollTrigger scrollerProxy)
