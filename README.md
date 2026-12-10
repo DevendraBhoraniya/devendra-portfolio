@@ -50,9 +50,10 @@ Avero Café is a **concept project** — never claim client work, invented metri
 - Fixed rounded "stage" frame with 8 scenes (Intro → Hello → Craft → Beliefs → Work → Lab → About → Contact).
 - Hero is a hand-drawn SVG CRT computer whose screen lid opens on scroll; the camera then dives into the screen.
 - Per-scene color palettes live in `src/home.css`.
-- Desktop scene changes zoom through: the outgoing scene scales past the camera, the incoming one settles forward, and display headlines assemble per letter. Concentric rings carry the dive into Hello and the return to Contact.
-- The work scene runs its cards along a horizontal rail, scrubbed by scroll, with the intro held in place.
-- Mobile and `prefers-reduced-motion` fall back to a stacked, non-animated layout with all content visible.
+- **Motion model:** one paused GSAP timeline in `Home.jsx`, scrubbed by one ScrollTrigger over the whole scroll container. Time is authored in scene units, so scene `i` owns `[i, i+1]`, each scene gets a label, and the next scene's handoff is `[i+0.82, i+1]`. Inserting a scene only shifts later positions.
+- Each handoff crossfades the scene containers, blends the stage background and CRT portal colour, then reveals the new scene's content per letter/row from `i+0.05`.
+- The work scene runs its cards along a horizontal rail inside that same timeline, so the cards finish before the scene hands over to Lab.
+- Mobile and `prefers-reduced-motion` skip the timeline entirely and fall back to a stacked, non-animated layout with all content visible.
 
 ## Deploy
 
