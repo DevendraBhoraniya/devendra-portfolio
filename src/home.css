@@ -826,7 +826,7 @@
   color: var(--accent);
   opacity: 0.6;
   line-height: 1;
-  animation: spin 18s linear infinite;
+  /* No idle spin: GSAP owns the transform (pop in, zoom out on exit). */
 }
 
 .doodle--a {
@@ -2102,36 +2102,13 @@
   left: 0;
   width: clamp(120px, 14vw, 210px);
   z-index: 1;
-  animation: placeDrive 9s linear infinite;
+  /* Crosses via the master timeline, scrubbed with scroll. */
   pointer-events: none;
 }
 
 .place-wheel {
   transform-box: fill-box;
   transform-origin: center;
-  animation: placeSpin 0.9s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .place-vehicle,
-  .place-wheel {
-    animation: none;
-  }
-}
-
-@keyframes placeDrive {
-  from {
-    transform: translateX(-30vw);
-  }
-  to {
-    transform: translateX(110vw);
-  }
-}
-
-@keyframes placeSpin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .place-line {

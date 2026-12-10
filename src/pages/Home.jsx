@@ -21,26 +21,29 @@ gsap.registerPlugin(ScrollTrigger, TextPlugin)
 
 const pinQuery = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
 
-// Story map, in seconds of scroll. Scene i owns [START[i], START[i] + length).
-// Hero holds 5s, every beat is 2.5s or more, contact closes in 4s: a 32.5s
-// story at 33vh of scroll per second.
+// Story map, in seconds of scroll, ported from the reference timeline:
+// hero 3.9, hello 3.7, systems 2.85, beliefs 9.15, based 2.2, work 5.4,
+// about 3.1, contact 2.1 (30.3 total). Lab has no reference equivalent and
+// keeps its own 2.5s beat between work and place.
 const BEATS = [
-  ['hero', 5],
-  ['hello', 3],
-  ['craft', 3],
-  ['beliefs', 4],
-  ['work', 5],
+  ['hero', 4.0],
+  ['hello', 3.7],
+  ['craft', 2.9],
+  ['beliefs', 9.0],
+  ['work', 5.4],
   ['lab', 2.5],
-  ['place', 3],
-  ['care', 3],
-  ['contact', 4],
+  ['place', 2.6],
+  ['care', 3.1],
+  ['contact', 2.2],
 ]
 const STORY = BEATS.reduce((sum, [, seconds]) => sum + seconds, 0)
 const START = BEATS.reduce((starts, beat, i) => {
   starts.push(i === 0 ? 0 : starts[i - 1] + BEATS[i - 1][1])
   return starts
 }, [])
-const SCENE_VH = 33
+// Reference maps 30.3 units onto 2850vh (~817px per unit at 900px viewport);
+// 94vh per second matches that scroll density here.
+const SCENE_VH = 94
 // Each half of a scene change: the outgoing scene exits over this long, and
 // only then does the incoming one enter over the same span. Colour is the
 // only thing allowed to cross the boundary, and it starts at the boundary so
@@ -190,7 +193,7 @@ export default function Home() {
   }, [])
 
   // One master timeline for the whole story, scrubbed by one ScrollTrigger.
-  // Scene i owns [START[i], START[i] + length) of a 32.5s story, so adding or
+  // Scene i owns [START[i], START[i] + length) of a 35.4s story, so adding or
   // resizing a scene only moves the beats after it.
   useEffect(() => {
     if (!pinned) return
@@ -198,7 +201,6 @@ export default function Home() {
     if (!scroller) return
 
     const sceneEls = [...scroller.querySelectorAll('.scene')]
-    const tunnels = [...scroller.querySelectorAll('.tunnel i')]
     const stageEl = scroller.querySelector('.stage')
     const machineEl = scroller.querySelector('.machine-svg')
     const labelEl = scroller.querySelector('.scene-label')
@@ -252,12 +254,12 @@ export default function Home() {
         const btn = li.querySelector('button')
         if (btn) btn.setAttribute('aria-current', i === entered ? 'true' : 'false')
       })
-      if (time >= START[SLIDE_COUNT - 1] + 3.2) handoffCursor()
+      if (time >= START[SLIDE_COUNT - 1] + 1.9) handoffCursor()
       if (next > 0) rememberIntro()
     }
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power2.out' }, paused: true })
+      const tl = gsap.timeline({ defaults: { ease: 'none' }, paused: true })
       const pick = sel => scroller.querySelectorAll(sel)
       // A staggered fromTo only applies its "from" state to the first target,
       // so every target is hidden up front and then animated with .to().
@@ -269,8 +271,9 @@ export default function Home() {
       slides.forEach((slide, i) => tl.addLabel(slide.id, START[i]))
 
       // Handoff: the outgoing scene finishes exactly where the incoming one
-      // starts, so only one scene holds the frame at a time. The hero exit is
-      // the single hard dive; everything else is depth + a short drift.
+      // starts. Scenes with a reference-style exit (title zoom, word zoom,
+      // track slide, scale-down) register their own below and are skipped here.
+      const CUSTOM_EXIT = new Set([1, 2, 4, 6, 7])
       sceneEls.forEach((el, i) => {
         if (i === 0) {
           tl.set(el, { opacity: 1, scale: 1, yPercent: 0 }, 0)
@@ -283,122 +286,149 @@ export default function Home() {
           )
         }
         if (i === 0) {
-          tl.to(el, { scale: 22, yPercent: 0, duration: HANDOFF, ease: 'expo.in', transformOrigin: '50% 56%' }, START[1] - HANDOFF)
-          tl.set(el, { opacity: 0 }, START[1])
-        } else if (i < SLIDE_COUNT - 1) {
+          tl.to(el, { scale: 22, yPercent: 0, duration: 1.1, ease: 'power3.in', transformOrigin: '50% 56%' }, START[1] - 1.1)
+          tl.to(el, { opacity: 0, duration: 0.25, ease: 'none' }, START[1] - 0.25)
+        } else if (i < SLIDE_COUNT - 1 && !CUSTOM_EXIT.has(i)) {
           tl.to(el, { opacity: 0, scale: 1.04, yPercent: -1.5, duration: HANDOFF, ease: 'power2.inOut' }, START[i + 1] - HANDOFF)
         }
       })
 
       // Colour starts at the boundary and rides the incoming scene in, so the
-      // next colour never shows through the outgoing one.
+      // next colour never shows through the outgoing one. Durations ported
+      // per boundary from the reference (1.2 / 1.0 / 0.9 / 0.8 ...), ease none
+      // to match its timeline default.
+      const bgDur = [1.2, 1.0, 0.9, 0.8, 0.8, 0.9, 0.8, 0.9]
       for (let i = 1; i < SLIDE_COUNT; i++) {
-        tl.to(stageEl, { backgroundColor: sceneBg[i], duration: 0.75, ease: 'power2.inOut' }, START[i])
-        tl.to(machineEl, { ...portalTo(sceneBg[i]), duration: 0.75, ease: 'power2.inOut' }, START[i])
+        tl.to(stageEl, { backgroundColor: sceneBg[i], duration: bgDur[i - 1], ease: 'none' }, START[i])
+        tl.to(machineEl, { ...portalTo(sceneBg[i]), duration: bgDur[i - 1], ease: 'none' }, START[i])
       }
 
       // 0 Intro — the name holds, the panel drifts, then one dive out through
-      // the screen. The section label rides above it and gets out of the way.
-      gsap.set(tunnels, { scale: 0.3, opacity: 0 })
-      tl.to('.hero-dive', { scale: 1.06, duration: 4.0, ease: 'power1.inOut', transformOrigin: '50% 60%' }, 0.3)
-        .to('.hero-words', { yPercent: -6, duration: 4.6, ease: 'none' }, 0)
-        .to('.scroll-hint', { opacity: 0, y: -10, duration: 0.6, ease: 'power2.inOut' }, 1.4)
-        .to(labelEl, { opacity: 0, duration: 0.45, ease: 'power2.in' }, START[1] - 0.9)
-        .to(tunnels, { scale: 1.4, opacity: 0.5, stagger: 0.03, duration: 0.65 }, START[1] - 1.4)
-        .to(tunnels, { scale: 9, opacity: 0, stagger: 0.02, duration: 0.6, ease: 'power2.in' }, START[1] - 0.75)
-        .to('.boot-flash', { opacity: 0.2, duration: 0.35 }, START[1] - 0.35)
-        .to('.boot-flash', { opacity: 0, duration: 0.5 }, START[1] + 0.1)
-        .to(labelEl, { opacity: 1, duration: 0.5 }, START[1] + HANDOFF)
+      // the screen. Tunnel timing ported: in from squashed ellipse, blast, fade.
+      tl.to('.hero-dive', { scale: 1.06, duration: 2.6, ease: 'power1.inOut', transformOrigin: '50% 60%' }, 0.3)
+        .to('.hero-words', { yPercent: -6, duration: 2.9, ease: 'none' }, 0)
+        .to('.scroll-hint', { autoAlpha: 0, duration: 0.3, ease: 'none' }, START[1] - 1.1)
+        .to(labelEl, { autoAlpha: 0, duration: 0.35, ease: 'none' }, START[1] - 1.1)
+        .fromTo('.tunnel', { scaleX: 0.3, scaleY: 0.08, autoAlpha: 0 },
+          { scaleX: 1.4, scaleY: 1.4, autoAlpha: 1, duration: 0.6, ease: 'power1.in' }, START[1] - 0.5)
+        .to('.tunnel', { scale: 9, duration: 0.7, ease: 'power2.in' }, START[1])
+        .to('.tunnel', { autoAlpha: 0, duration: 0.25, ease: 'none' }, START[1] + 0.5)
+        .to(labelEl, { autoAlpha: 1, duration: 0.4, ease: 'none' }, START[1] + HANDOFF)
 
-      // 1 Hello — one main group (title + squiggle), one secondary (foot + doodles).
-      reveal('.hello-title .char', { opacity: 0, yPercent: 100 },
-        { opacity: 1, yPercent: 0, stagger: 0.08, duration: 0.65, ease: 'back.out(1.7)' }, START[1] + HANDOFF)
+      // 1 Hello — chars rise with random tilt settling to a hand-set pattern,
+      // sparks pop, squiggle draws; exit zooms the title out (ported).
+      reveal('.hello-title .char', { opacity: 0, yPercent: 150, rotate: () => gsap.utils.random(-45, 45) },
+        { opacity: 1, yPercent: 0, rotate: i => [-4, 3, -2, 5, -3, 2, -5, 3, 4, -2, 3, -4, 2, -3][i % 14], stagger: 0.06, duration: 0.8, ease: 'back.out(1.7)' }, START[1] + HANDOFF)
+      reveal('.hello-scene .doodle', { opacity: 0, scale: 0, rotate: -120 },
+        { opacity: 1, scale: 1, rotate: 0, stagger: 0.08, duration: 0.5, ease: 'back.out(2.4)' }, START[1] + HANDOFF + 0.3)
       reveal('.hello-squiggle path', { strokeDashoffset: 420 },
-        { strokeDashoffset: 0, duration: 0.7 }, START[1] + HANDOFF + 0.55)
+        { strokeDashoffset: 0, duration: 0.6, ease: 'none' }, START[1] + HANDOFF + 0.7)
       reveal('.hello-foot p', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.55 }, START[1] + HANDOFF + 0.65)
-      reveal('.hello-scene .doodle', { opacity: 0, scale: 0.6, rotate: -18 },
-        { opacity: 1, scale: 1, rotate: 0, stagger: 0.12, duration: 0.55, ease: 'back.out(1.7)' }, START[1] + HANDOFF + 0.65)
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4, ease: 'none' }, START[1] + HANDOFF + 0.8)
+      tl.to('.hello-title', { scale: 8, autoAlpha: 0, transformOrigin: '46% 55%', duration: 1.0, ease: 'power2.in' }, START[2] - 1.0)
+        .to('.hello-scene .doodle', { scale: 1.6, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, START[2] - 0.7)
+        .to('.hello-foot p', { autoAlpha: 0, duration: 0.3, ease: 'none' }, START[2] - 0.7)
+        .set(sceneEls[1], { autoAlpha: 0 }, START[2])
 
-      // 2 Craft — keyword is the main group; card, list and caption follow in turn.
-      reveal('.craft-small', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.55 }, START[2] + HANDOFF)
+      // 2 Craft — keyword fattens via --wg while scaling (ported 1.3 power3.out);
+      // swatches fly in and assemble, then the card pops beside the dimmed word.
+      reveal('.craft-small', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[2] + HANDOFF + 0.1)
       reveal('.craft-head .char', { opacity: 0, yPercent: 80 },
         { opacity: 1, yPercent: 0, stagger: 0.06, duration: 0.7, ease: 'back.out(1.7)' }, START[2] + HANDOFF)
-      reveal('.craft-kit', { opacity: 0, y: 40, scale: 0.94 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(1.4)' }, START[2] + HANDOFF + 0.55)
-      reveal('.craft-item', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.55 }, START[2] + HANDOFF + 0.85)
-      reveal('.craft-scene .scene-caption', { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.5 }, START[2] + HANDOFF + 1.0)
-      // The keyword fattens through a CSS variable while it scales in. fromTo
-      // pins the start at 1 — a bare .to() reads the unset variable as 0 and
-      // crushes the word into a sliver.
       tl.fromTo('.craft-word', { '--wg': 1 },
-        { '--wg': 1.16, duration: 1.6, ease: 'power2.inOut' }, START[2] + HANDOFF + 0.1)
+        { '--wg': 1.16, duration: 1.3, ease: 'power3.out' }, START[2] + HANDOFF + 0.05)
+      tl.fromTo('.kit-swatches i',
+        { x: i => (i - 2) * 70, y: -36, scale: 0.4, autoAlpha: 0 },
+        { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: 0.9, stagger: 0.05, ease: 'power3.out' },
+        START[2] + HANDOFF + 0.35)
+      tl.fromTo('.kit-card', { scale: 0.6, autoAlpha: 0, rotate: 4 },
+        { scale: 1, autoAlpha: 1, rotate: 0, duration: 0.5, ease: 'back.out(1.4)' }, START[2] + HANDOFF + 1.1)
+      tl.to('.craft-word', { opacity: 0.25, duration: 0.5, ease: 'none' }, START[2] + HANDOFF + 1.1)
+      reveal('.craft-item', { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.55, ease: 'power3.out' }, START[2] + HANDOFF + 0.85)
+      reveal('.craft-scene .scene-caption', { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[2] + HANDOFF + 1.2)
+      tl.to(['.craft-kit', '.craft-small', '.craft-item', '.craft-scene .scene-caption'],
+        { yPercent: -30, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, START[3] - 0.7)
+        .to('.craft-word', { scale: 2.2, autoAlpha: 0, duration: 0.7, ease: 'power2.in', transformOrigin: 'left center' }, START[3] - 0.7)
+        .set(sceneEls[2], { autoAlpha: 0 }, START[3])
 
-      // 3 Beliefs — the scene pattern: pre-hide every target, reveal with .to()
-      // in sequence, so nothing is ever half-in over something else.
+      // 3 Beliefs — timings ported from the reference manifesto: words rise
+      // (0.35 power3.out), contrast line pops (0.4 back.out(1.6)), strike draws
+      // (0.3 none), rows settle (0.3 none); a slow push-in carries the long beat.
       reveal('.belief-statement .char', { opacity: 0, yPercent: 55 },
-        { opacity: 1, yPercent: 0, stagger: 0.012, duration: 0.8, ease: 'back.out(1.7)' }, START[3] + HANDOFF)
-      reveal('.belief-mega .char', { opacity: 0, yPercent: 100 },
-        { opacity: 1, yPercent: 0, stagger: 0.05, duration: 0.75, ease: 'back.out(1.6)' }, START[3] + HANDOFF + 1.0)
+        { opacity: 1, yPercent: 0, stagger: 0.012, duration: 0.35, ease: 'power3.out' }, START[3] + HANDOFF)
+      reveal('.belief-mega .char', { scale: 0.7, opacity: 0 },
+        { scale: 1, opacity: 1, stagger: 0.05, duration: 0.4, ease: 'back.out(1.6)' }, START[3] + HANDOFF + 1.8)
       reveal('.belief-strike path', { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 0.6 }, START[3] + HANDOFF + 1.5)
+        { strokeDashoffset: 0, duration: 0.3, ease: 'none' }, START[3] + HANDOFF + 2.6)
       reveal('.belief-row > div', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.6 }, START[3] + HANDOFF + 1.35)
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.3, ease: 'none' }, START[3] + HANDOFF + 3.4)
+      tl.to('.beliefs-scene', { scale: 1.03, duration: 4.4, ease: 'power1.inOut' }, START[3] + HANDOFF + 3.2)
 
-      // 4 Work — title, then copy and tiles settle, then the track runs.
+      // 4 Work — head rises, cards stagger in (0.6 power3.out), track runs 3.6-style.
       reveal('.work-intro .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.08, duration: 0.7, ease: 'back.out(1.7)' }, START[4] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.08, duration: 0.6, ease: 'power3.out' }, START[4] + HANDOFF)
       reveal('.work-copy, .work-intro .scene-link', { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.6 }, START[4] + HANDOFF + 0.9)
-      reveal('.work-tile', { opacity: 0, y: 48, scale: 0.95, rotate: -2 },
-        { opacity: 1, y: 0, scale: 1, rotate: 0, stagger: 0.15, duration: 0.8, ease: 'back.out(1.4)' }, START[4] + HANDOFF + 1.2)
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.6, ease: 'power2.out' }, START[4] + HANDOFF + 0.9)
+      reveal('.work-tile', { opacity: 0, y: 80, rotate: 2 },
+        { opacity: 1, y: 0, rotate: 0, stagger: 0.08, duration: 0.6, ease: 'power3.out' }, START[4] + HANDOFF + 1.2)
       reveal('.work-row', { x: 0 },
-        { x: () => getWorkRailX(), duration: START[5] - HANDOFF - (START[4] + HANDOFF + 1.4), ease: 'power1.inOut' },
-        START[4] + HANDOFF + 1.4)
+        { x: () => getWorkRailX(), duration: START[5] - HANDOFF - (START[4] + HANDOFF + 0.85), ease: 'power1.inOut' },
+        START[4] + HANDOFF + 0.85)
+      tl.to('.work-scene', { yPercent: -18, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, START[5] - 0.5)
+        .set(sceneEls[4], { autoAlpha: 0 }, START[5])
 
       // 5 Lab
       reveal('.lab-title .char', { opacity: 0, yPercent: 80 },
         { opacity: 1, yPercent: 0, stagger: 0.05, duration: 0.55, ease: 'back.out(1.7)' }, START[5] + HANDOFF)
       reveal('.lab-row', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.5 }, START[5] + HANDOFF + 0.45)
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.5, ease: 'power2.out' }, START[5] + HANDOFF + 0.45)
       reveal('.lab-scene .scene-caption', { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.45 }, START[5] + HANDOFF + 0.6)
+        { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, START[5] + HANDOFF + 0.6)
 
-      // 6 Place — a short full-bleed beat: hills drift, a vehicle crosses, one line lands.
-      reveal('.place-word', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.6, ease: 'power2.out' }, START[6] + HANDOFF)
-      reveal('.place-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, START[6] + HANDOFF + 0.95)
+      // 6 Place — words slide in from the right, the vehicle crosses scrubbed
+      // with spinning wheels, hills parallax (all ported durations, ease none).
+      reveal('.place-word', { opacity: 0, xPercent: 70 },
+        { opacity: 1, xPercent: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' }, START[6] + HANDOFF)
+      tl.fromTo('.place-vehicle', { x: () => -window.innerWidth * 0.35 },
+        { x: () => window.innerWidth * 1.1, duration: 2.0, ease: 'none' }, START[6] + 0.35)
+        .fromTo('.place-wheel', { rotation: 0 }, { rotation: -1080, duration: 2.0, ease: 'none' }, START[6] + 0.35)
+      reveal('.place-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[6] + 0.95)
       tl.fromTo('.place-hills-back', { xPercent: -4 }, { xPercent: 4, duration: BEATS[6][1], ease: 'none' }, START[6])
       tl.fromTo('.place-hills-front', { xPercent: 3 }, { xPercent: -5, duration: BEATS[6][1], ease: 'none' }, START[6])
+      tl.to('.place-word', { xPercent: -70, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: 'power2.in' }, START[7] - 0.95)
+        .to('.place-caption', { autoAlpha: 0, duration: 0.3, ease: 'none' }, START[7] - 0.6)
+        .set(sceneEls[6], { autoAlpha: 0 }, START[7])
 
-      // 7 Care
+      // 7 Care — statement words rise (0.6 power3.out), sub-group settles (0.5 none).
       reveal('.about-statement .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.015, duration: 0.8, ease: 'back.out(1.7)' }, START[7] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.015, duration: 0.6, ease: 'power3.out' }, START[7] + HANDOFF)
       reveal('.about-cols p', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.15, duration: 0.55 }, START[7] + HANDOFF + 0.75)
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.5, ease: 'none' }, START[7] + HANDOFF + 0.65)
       reveal('.about-tags li', { opacity: 0, scale: 0.8 },
-        { opacity: 1, scale: 1, stagger: 0.05, duration: 0.45 }, START[7] + HANDOFF + 0.8)
+        { opacity: 1, scale: 1, stagger: 0.06, duration: 0.5, ease: 'none' }, START[7] + HANDOFF + 0.85)
       reveal('.about-foot', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.5 }, START[7] + HANDOFF + 1.1)
+        { opacity: 1, y: 0, duration: 0.5, ease: 'none' }, START[7] + HANDOFF + 1.15)
+      tl.to(sceneEls[7], { scale: 0.92, autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, START[8] - 0.45)
 
-      // 8 Contact — headline, then one secondary group; the email then holds.
+      // 8 Contact — headline, character pop (ported sign values), tunnel returns.
       reveal('.contact-mega .char', { opacity: 0, yPercent: 100 },
         { opacity: 1, yPercent: 0, stagger: 0.06, duration: 0.8, ease: 'back.out(1.7)' }, START[8] + HANDOFF)
+      reveal('.contact-character', { opacity: 0, scale: 0.6, rotate: -20 },
+        { opacity: 1, scale: 1, rotate: 0, duration: 0.45, ease: 'back.out(2)' }, START[8] + HANDOFF + 0.45)
       reveal('.contact-lede', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.6 }, START[8] + HANDOFF + 0.9)
+        { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[8] + HANDOFF + 0.55)
       reveal('.contact-aside', { opacity: 0, x: 20 },
-        { opacity: 1, x: 0, duration: 0.6 }, START[8] + HANDOFF + 0.95)
-      reveal('.contact-terminal', { y: 30 }, { y: 0, duration: 0.6 }, START[8] + HANDOFF + 1.0)
+        { opacity: 1, x: 0, duration: 0.45, ease: 'none' }, START[8] + HANDOFF + 0.65)
+      reveal('.contact-terminal', { y: 30 }, { y: 0, duration: 0.45, ease: 'none' }, START[8] + HANDOFF + 0.7)
       reveal('.contact-links a', { opacity: 0, x: -16 },
-        { opacity: 1, x: 0, stagger: 0.1, duration: 0.5 }, START[8] + HANDOFF + 1.05)
+        { opacity: 1, x: 0, stagger: 0.08, duration: 0.4, ease: 'none' }, START[8] + HANDOFF + 0.8)
       reveal('.contact-cta', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.55 }, START[8] + HANDOFF + 1.2)
-      reveal('.contact-character', { opacity: 0, y: 30, rotate: -6 },
-        { opacity: 1, y: 0, rotate: 0, duration: 0.6, ease: 'back.out(1.6)' }, START[8] + HANDOFF + 1.1)
-      // Slow push-in through the closing hold so the last beat still breathes.
-      tl.to('.contact-scene', { scale: 1.02, duration: 1.5, ease: 'power1.inOut' }, START[8] + 2.3)
+        { opacity: 1, y: 0, duration: 0.45, ease: 'none' }, START[8] + HANDOFF + 0.9)
+      tl.fromTo('.tunnel', { scale: 9, autoAlpha: 0 },
+        { scale: 1.2, autoAlpha: 1, duration: 0.9, ease: 'power2.out', immediateRender: false }, START[8])
+        .to('.tunnel', { scale: 0.42, autoAlpha: 0, duration: 0.5, ease: 'none' }, START[8] + 0.9)
 
       // Hold the last beat and pin the timeline length to the story length.
       tl.to({ hold: 0 }, { hold: 1, duration: 0.001, ease: 'none' }, STORY - 0.001)
@@ -407,7 +437,7 @@ export default function Home() {
         trigger: scroller,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 1.2,
+        scrub: true,
         animation: tl,
         invalidateOnRefresh: true,
         onUpdate: self => sync(self.progress),
