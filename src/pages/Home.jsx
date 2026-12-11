@@ -228,29 +228,42 @@ export default function Home() {
       .to('.typed-text', { text: 'open /mind', duration: 0.9, ease: 'none' }, 1.05)
       // Scroll hint arrives as the name settles
       .to('.scroll-hint', { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 2.4)
-      // Dimension + selection labels land once the box is drawn
-      .to('.hero-dim', { opacity: 1, duration: 0.3, ease: 'power1.out' }, 2.6)
+      // Dimension label counts live during the drag, then stays
+      .to('.hero-dim', { opacity: 1, duration: 0.3, ease: 'power1.out' }, 1.85)
       .to('.hero-select-label', { opacity: 1, duration: 0.3, ease: 'power1.out' }, 2.6)
       .add(startIdle, 2.9)
 
-    // Cursor glides to the name's corner, then drags the selection around it
+    // Cursor glides to the name's top-left handle, then drags: the selection
+    // box grows from that corner (width/height, like a real resize) with its
+    // dimension label counting live, Figma-style.
     if (cursorEl && wrap) {
+      const dimEl = document.querySelector('.hero-dim')
       bootTlRef.current
         .to(cursorEl, {
           opacity: 1,
-          x: () => bounds().x - 18,
-          y: () => bounds().y - 3,
+          x: () => bounds().x - 14,
+          y: () => bounds().y - 10,
           duration: 0.8,
           ease: 'power3.inOut',
         }, 1.05)
         .to(cursorEl, {
-          x: () => bounds().x + wrap.offsetWidth + 18,
-          y: () => bounds().y + wrap.offsetHeight + 14,
+          x: () => bounds().x + wrap.offsetWidth + 10,
+          y: () => bounds().y + wrap.offsetHeight + 6,
           duration: 0.9,
           ease: 'power2.inOut',
         }, 1.85)
-        .fromTo(selectEl, { scaleX: 0, scaleY: 0, transformOrigin: '0 0' },
-          { scaleX: 1, scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 1.85)
+        .fromTo(selectEl, { width: 0, height: 0 },
+          {
+            width: () => wrap.offsetWidth + 24,
+            height: () => wrap.offsetHeight + 16,
+            duration: 0.9,
+            ease: 'power2.inOut',
+            onUpdate() {
+              if (dimEl && selectEl) {
+                dimEl.textContent = `${Math.round(selectEl.offsetWidth)} × ${Math.round(selectEl.offsetHeight)}`
+              }
+            },
+          }, 1.85)
     }
 
     return () => {
