@@ -505,6 +505,8 @@ export default function Home() {
           { y: 0, opacity: 1, duration: 0.3, ease: 'none' }, t + 0.25)
         tl.to(beat, { y: -40, autoAlpha: 0, duration: 0.25, ease: 'power2.in' }, t + 1.25)
       }
+      reveal('.belief-c-lede', { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[3] + 7.15)
       reveal('.belief-mega .char', { scale: 0.7, opacity: 0 },
         { scale: 1, opacity: 1, stagger: 0.05, duration: 0.4, ease: 'back.out(1.6)' }, START[3] + 7.45)
       reveal('.belief-spark', { scale: 0, opacity: 0, rotation: -120 },
@@ -874,6 +876,7 @@ export default function Home() {
                   <div className="belief-c">
                     <span className="belief-spark bs-l" aria-hidden="true">✦</span>
                     <span className="belief-spark bs-r" aria-hidden="true">✦</span>
+                    <p className="belief-c-lede">I keep only what earns its place.</p>
                     <p className="belief-mega" aria-hidden="true">
                       <SplitText amp text="No filler." />
                       <svg className="belief-strike" viewBox="0 0 400 24" preserveAspectRatio="none">
@@ -888,7 +891,7 @@ export default function Home() {
                     <span className="belief-doodle bdl-a" aria-hidden="true">✦</span>
                     <span className="belief-doodle bdl-b" aria-hidden="true">✳</span>
                     <span className="belief-doodle bdl-c" aria-hidden="true">✱</span>
-                    <h2>Before it tries to win an award.</h2>
+                    <h2>Do the job first.</h2>
                     <p>That's the whole philosophy — every project below was built by it.</p>
                   </div>
                 </div>

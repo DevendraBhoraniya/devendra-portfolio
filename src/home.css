@@ -843,12 +843,14 @@
 }
 
 .hello-squiggle {
-  width: min(430px, 52%);
+  width: min(720px, 68%);
   height: auto;
-  margin-top: 4px;
+  margin-top: clamp(10px, 1.6vh, 18px);
   margin-left: auto;
   margin-right: auto;
   color: var(--accent);
+  position: relative;
+  z-index: 1;
 }
 
 .hello-foot {
@@ -1211,6 +1213,15 @@
 
 .bs-l { left: 6%; top: 38%; }
 .bs-r { right: 6%; top: 38%; }
+
+.belief-c-lede {
+  margin-bottom: 20px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(16px, 1.8vw, 24px);
+  color: var(--muted);
+  max-width: 34ch;
+}
 
 .belief-mega {
   position: relative;
