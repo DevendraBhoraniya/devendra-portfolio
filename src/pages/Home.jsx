@@ -23,14 +23,15 @@ gsap.registerPlugin(ScrollTrigger, TextPlugin)
 const pinQuery = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
 
 // Story map, in seconds of scroll, ported from the reference timeline:
-// hero 3.9, hello 3.7, systems 2.85, beliefs 9.15, based 2.2, work 5.4,
+// hero 3.9, hello 3.7, systems 2.85, beliefs 9.15 (expanded to 11.5 for its
+// four sub-beats), based 2.2, work 5.4,
 // about 3.1, contact 2.1 (30.3 total). Lab has no reference equivalent and
 // keeps its own 2.5s beat between work and place.
 const BEATS = [
   ['hero', 4.0],
   ['hello', 3.7],
   ['craft', 2.9],
-  ['beliefs', 9.0],
+  ['beliefs', 11.5],
   ['work', 5.4],
   ['lab', 2.5],
   ['place', 2.6],
@@ -320,7 +321,7 @@ export default function Home() {
   }, [])
 
   // One master timeline for the whole story, scrubbed by one ScrollTrigger.
-  // Scene i owns [START[i], START[i] + length) of a 35.4s story, so adding or
+  // Scene i owns [START[i], START[i] + length) of a 37.9s story, so adding or
   // resizing a scene only moves the beats after it.
   useEffect(() => {
     if (!pinned) return
@@ -480,19 +481,34 @@ export default function Home() {
         .to('.craft-word', { scale: 2.2, autoAlpha: 0, duration: 0.7, ease: 'power2.in', transformOrigin: 'left center' }, START[3] - 0.7)
         .set(sceneEls[2], { autoAlpha: 0 }, START[3])
 
-      // 3 Beliefs — timings ported from the reference manifesto: words rise
-      // (0.35 power3.out), contrast line pops (0.4 back.out(1.6)), strike draws
-      // (0.3 none), rows settle (0.3 none); a slow push-in carries the long beat.
+      // 3 Beliefs — sub-beats like the reference manifesto: A statement with
+      // drawn underline, one belief per screen, the contrast pop, invitation.
       reveal('.belief-statement .char', { opacity: 0, yPercent: 55 },
         { opacity: 1, yPercent: 0, stagger: 0.012, duration: 0.35, ease: 'power3.out' }, START[3] + HANDOFF)
+      tl.fromTo('.under-clip', { attr: { width: 0 } },
+        { attr: { width: 400 }, duration: 0.45, ease: 'none' }, START[3] + HANDOFF + 0.8)
+      tl.to('.belief-a', { y: -40, autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, START[3] + 2.7)
+      for (let k = 0; k < beliefs.length; k++) {
+        const t = START[3] + 2.95 + k * 1.5
+        const beat = `.belief-beat:nth-child(${k + 1})`
+        reveal(`${beat} h3 .char`, { y: 36, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.35, stagger: 0.018, ease: 'power3.out' }, t)
+        reveal(`${beat} p`, { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.3, ease: 'none' }, t + 0.2)
+        tl.to(beat, { y: -40, autoAlpha: 0, duration: 0.25, ease: 'power2.in' }, t + 1.25)
+      }
       reveal('.belief-mega .char', { scale: 0.7, opacity: 0 },
-        { scale: 1, opacity: 1, stagger: 0.05, duration: 0.4, ease: 'back.out(1.6)' }, START[3] + HANDOFF + 1.8)
+        { scale: 1, opacity: 1, stagger: 0.05, duration: 0.4, ease: 'back.out(1.6)' }, START[3] + 7.45)
       // Clip-rect wipe: the underline draws left-to-right under the word.
       tl.fromTo('.strike-clip', { attr: { width: 0 } },
-        { attr: { width: 400 }, duration: 0.9, ease: 'power2.inOut' }, START[3] + HANDOFF + 2.6)
-      reveal('.belief-row > div', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.3, ease: 'none' }, START[3] + HANDOFF + 3.4)
-      tl.to('.beliefs-scene', { scale: 1.03, duration: 4.4, ease: 'power1.inOut' }, START[3] + HANDOFF + 3.2)
+        { attr: { width: 400 }, duration: 0.9, ease: 'power2.inOut' }, START[3] + 8.3)
+      tl.to('.belief-c', { y: -40, autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, START[3] + 9.5)
+      reveal('.belief-d h2', { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, START[3] + 9.85)
+      reveal('.belief-doodle', { scale: 0, rotation: () => gsap.utils.random(-30, 30) },
+        { scale: 1, rotation: 0, duration: 0.45, stagger: 0.05, ease: 'back.out(2.2)' }, START[3] + 9.95)
+      reveal('.belief-d p', { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.35, ease: 'none' }, START[3] + 10.1)
 
       // 4 Work — head rises, cards stagger in (0.6 power3.out), track runs 3.6-style.
       reveal('.work-intro .char', { opacity: 0, yPercent: 80 },
@@ -813,25 +829,46 @@ export default function Home() {
                   <span className="scene-chapter">04</span>
                   <span>~/beliefs</span>
                 </p>
-                <h2 className="belief-statement" aria-label="A website should do its job before it tries to win an award.">
-                  <SplitText text="A website should do its job before it tries to win an award." />
-                </h2>
-                <p className="belief-mega" aria-hidden="true">
-                  <SplitText amp text="No filler." />
-                  <svg className="belief-strike" viewBox="0 0 400 24" preserveAspectRatio="none">
-                    <clipPath id="beliefStrikeClip">
-                      <rect className="strike-clip" x="0" y="0" width="0" height="24" />
-                    </clipPath>
-                    <path clipPath="url(#beliefStrikeClip)" d="M4 15 C 60 6, 120 8, 176 13 S 292 18, 396 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-                  </svg>
-                </p>
-                <div className="belief-row">
-                  {beliefs.map(item => (
-                    <div key={item.title}>
-                      <h3>{item.title}</h3>
-                      <p>{item.body}</p>
-                    </div>
-                  ))}
+                <div className="belief-stage">
+                  <div className="belief-a">
+                    <h2 className="belief-statement" aria-label="A website should do its job before it tries to win an award.">
+                      <SplitText text="A website should do its job before it tries to win an award." />
+                    </h2>
+                    <svg className="belief-under" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+                      <clipPath id="beliefUnderClip">
+                        <rect className="under-clip" x="0" y="0" width="0" height="24" />
+                      </clipPath>
+                      <path clipPath="url(#beliefUnderClip)" d="M4 15 C 60 6, 120 8, 176 13 S 292 18, 396 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                    </svg>
+                  </div>
+                  <div className="belief-row">
+                    {beliefs.map(item => (
+                      <div className="belief-beat" key={item.title}>
+                        <h3 aria-label={item.title}>
+                          <SplitText text={item.title} />
+                        </h3>
+                        <p>{item.body}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="belief-c">
+                    <p className="belief-mega" aria-hidden="true">
+                      <SplitText amp text="No filler." />
+                      <svg className="belief-strike" viewBox="0 0 400 24" preserveAspectRatio="none">
+                        <clipPath id="beliefStrikeClip">
+                          <rect className="strike-clip" x="0" y="0" width="0" height="24" />
+                        </clipPath>
+                        <path clipPath="url(#beliefStrikeClip)" d="M4 15 C 60 6, 120 8, 176 13 S 292 18, 396 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                      </svg>
+                    </p>
+                  </div>
+                  <div className="belief-d">
+                    <span className="belief-doodle bdl-a" aria-hidden="true">✦</span>
+                    <span className="belief-doodle bdl-b" aria-hidden="true">✳</span>
+                    <span className="belief-doodle bdl-c" aria-hidden="true">✱</span>
+                    <h2>Before it tries to win an award.</h2>
+                    <p>That's the whole philosophy.</p>
+                  </div>
                 </div>
               </div>
             </section>
