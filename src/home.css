@@ -1298,40 +1298,60 @@
 }
 
 .work-word {
-  font-size: clamp(20px, 2.2vw, 32px);
-  white-space: nowrap;
+  position: relative;
+  z-index: 1;
+  font-size: clamp(52px, 6.8vw, 116px);
+  line-height: 0.88;
+}
+
+.work-line {
+  display: block;
 }
 
 .work-body {
+  position: relative;
   display: block;
   min-height: 0;
 }
 
 .work-intro {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: clamp(10px, 1.6vw, 28px);
-  margin-bottom: clamp(20px, 3vh, 34px);
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 0;
+  width: 35%;
+  z-index: 6;
+  padding-right: 28px;
+  background: linear-gradient(90deg, var(--scene-bg) 84%, transparent);
+}
+
+.work-character {
+  position: absolute;
+  top: -104px;
+  left: 10px;
+  width: 138px;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .work-copy {
-  max-width: 34ch;
+  margin-top: 20px;
+  max-width: 30ch;
   font-size: clamp(12.5px, 1.1vw, 14.5px);
   line-height: 1.55;
   color: var(--muted);
+}
+
+.work-intro .scene-link {
+  margin-top: 16px;
 }
 
 .work-rail {
   position: relative;
   z-index: 1;
   min-width: 0;
-  /* Contained, framed travel zone: hairline borders top/bottom, cards
-     crop hard at the frame inside them and rest fully within. */
-  margin: 0;
+  /* Bleeds to the stage right edge; left side is occluded by the intro. */
+  margin: 0 calc(var(--edge) * -1);
   padding: 18px 0;
   overflow: hidden;
   border-top: 1px solid var(--hair);
@@ -1342,16 +1362,42 @@
   display: flex;
   gap: clamp(14px, 1.6vw, 24px);
   width: max-content;
-  /* Rest inset so the first/last cards sit inside the solid mask zone. */
-  padding-left: clamp(28px, 4.6vw, 72px);
-  padding-right: clamp(28px, 4.6vw, 72px);
+  /* First card starts clear of the intro block; last rests inside the frame. */
+  padding-left: 36%;
+  padding-right: 56px;
+}
+
+@media (max-width: 900px) {
+  .work-intro {
+    position: relative;
+    top: auto;
+    transform: none;
+    width: auto;
+    background: none;
+    padding-right: 0;
+    margin-bottom: 18px;
+  }
+
+  .work-character {
+    top: -58px;
+    width: 92px;
+  }
+
+  .work-word {
+    font-size: clamp(40px, 13vw, 64px);
+  }
+
+  .work-row {
+    padding-left: 0;
+    padding-right: 16px;
+  }
 }
 
 .work-tile {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
-  width: clamp(480px, 62vw, 980px);
+  width: clamp(380px, 44vw, 640px);
   /* Image-led like the reference: no card chrome, text sits on the scene. */
   color: var(--fg);
 }
@@ -1362,7 +1408,7 @@
 
 .work-tile-cover {
   position: relative;
-  height: clamp(240px, 40vh, 440px);
+  height: clamp(220px, 36vh, 400px);
   overflow: hidden;
   border-radius: 14px;
   background: #e3d9c9;

@@ -906,8 +906,10 @@ export default function Home() {
                 </p>
                 <div className="work-body">
                   <div className="work-intro">
+                    <Character className="work-character" />
                     <h2 className="mega work-word" aria-label="Selected work.">
-                      <SplitText text="Selected work." />
+                      <span className="work-line"><SplitText text="Selected" /></span>
+                      <span className="work-line"><SplitText text="Work." /></span>
                     </h2>
                     <p className="work-copy">Concepts and prototypes, labelled by what they actually are.</p>
                     <Link className="scene-link" to="/work">All work <span aria-hidden="true">↗</span></Link>
