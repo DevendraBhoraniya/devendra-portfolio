@@ -152,6 +152,48 @@ export default function Home() {
       return { x: n.left - a.left, y: n.top - a.top }
     }
 
+    // Figma-style resize: after the intro, drag any corner handle to scale
+    // the name; the dimension label tracks the live size.
+    let cleanupResize = null
+    const enableResize = () => {
+      const handles = [...document.querySelectorAll('.hero-select .h')]
+      if (!handles.length || !wrap) return
+      let drag = null
+      const centre = () => {
+        const r = wrap.getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+      }
+      const down = e => {
+        const c = centre()
+        drag = {
+          d: Math.hypot(e.clientX - c.x, e.clientY - c.y) || 1,
+          s: gsap.getProperty(wrap, 'scale') || 1,
+        }
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+        e.preventDefault()
+      }
+      const move = e => {
+        if (!drag) return
+        const c = centre()
+        const ratio = Math.hypot(e.clientX - c.x, e.clientY - c.y) / drag.d
+        const s = gsap.utils.clamp(0.4, 2.5, drag.s * ratio)
+        gsap.set(wrap, { scale: s, transformOrigin: '50% 50%' })
+        const dim = document.querySelector('.hero-dim')
+        if (dim) dim.textContent = `${Math.round(wrap.offsetWidth * s)} × ${Math.round(wrap.offsetHeight * s)}`
+      }
+      const up = () => {
+        drag = null
+      }
+      handles.forEach(h => h.addEventListener('pointerdown', down))
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', up)
+      cleanupResize = () => {
+        handles.forEach(h => h.removeEventListener('pointerdown', down))
+        window.removeEventListener('pointermove', move)
+        window.removeEventListener('pointerup', up)
+      }
+    }
+
     gsap.set('.machine-lid', { svgOrigin: '400 142' })
     gsap.set('.boot-line', { opacity: 0, y: 8 })
     gsap.set('.machine-boot', { opacity: 1 })
@@ -181,7 +223,8 @@ export default function Home() {
       gsap.set('.hero-name', { opacity: 1, scale: 1, letterSpacing: '-0.01em', fontWeight: 600 })
       gsap.set('.hero-dim', { opacity: 1 })
       gsap.set('.hero-select-label', { opacity: 1 })
-      return
+      enableResize()
+      return () => cleanupResize?.()
     }
 
     // After the drag, the prop cursor wanders the name until the visitor's own
@@ -266,9 +309,12 @@ export default function Home() {
           }, 1.85)
     }
 
+    bootTlRef.current.eventCallback('onComplete', enableResize)
+
     return () => {
       bootTlRef.current?.kill()
       idleTween?.kill()
+      cleanupResize?.()
       window.removeEventListener('pointermove', handOff)
     }
   }, [])
@@ -652,10 +698,10 @@ export default function Home() {
                   </p>
                   <div className="hero-name-wrap">
                     <span className="hero-select" aria-hidden="true">
-                      <i className="h h--tl" />
-                      <i className="h h--tr" />
-                      <i className="h h--bl" />
-                      <i className="h h--br" />
+                      <i className="h h--tl" data-cursor="resize" />
+                      <i className="h h--tr" data-cursor="resize" />
+                      <i className="h h--bl" data-cursor="resize" />
+                      <i className="h h--br" data-cursor="resize" />
                     </span>
                     <span className="hero-select-label" aria-hidden="true">just a developer</span>
                     <h1 className="hero-name" data-cursor="you">Devendra</h1>

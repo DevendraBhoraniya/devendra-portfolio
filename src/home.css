@@ -476,6 +476,18 @@
   border: 1.5px solid #6f9ce8;
 }
 
+/* Corner handles are the live resize grips after the intro. */
+.hero-select .h {
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.hero-select .h::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
 .h--tl {
   top: -4px;
   left: -4px;
