@@ -784,6 +784,7 @@
   line-height: 0.82;
   letter-spacing: 0.002em;
   text-transform: uppercase;
+  text-shadow: 0.035em 0.05em 0 rgba(12, 10, 8, 0.3);
 }
 
 .hello-dot {
@@ -1068,14 +1069,14 @@
 
 .belief-strike {
   position: absolute;
-  top: 52%;
-  left: 27%;
-  width: 70%;
+  bottom: 0.04em;
+  left: 24%;
+  width: 74%;
   height: 0.14em;
   color: var(--accent);
   overflow: visible;
   pointer-events: none;
-  transform: rotate(-3deg);
+  transform: rotate(-2deg);
 }
 
 .belief-strike path {

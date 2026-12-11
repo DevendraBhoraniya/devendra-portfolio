@@ -920,6 +920,7 @@ export default function Home() {
               {slides.map((slide, index) => (
                 <li
                   key={slide.id}
+                  style={{ flexGrow: BEATS[index][1] }}
                   className={pinned ? undefined : active === index ? 'is-active' : active > index ? 'is-done' : undefined}
                 >
                   <button type="button" aria-current={false} onClick={() => goToScene(index)}>
