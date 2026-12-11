@@ -13,6 +13,7 @@ import StatusBadge from '../components/StatusBadge'
 import CopyEmail from '../components/CopyEmail'
 import Character from '../components/Character'
 import Cursor from '../components/Cursor'
+import Dust from '../components/Dust'
 import { getLenis } from '../lib/lenis'
 import usePageMeta from '../hooks/usePageMeta'
 import { slides, SLIDE_COUNT } from '../constants'
@@ -547,6 +548,7 @@ export default function Home() {
           <div className="vignette" aria-hidden="true" />
           <div className="boot-flash" aria-hidden="true" />
           <div className="grain" aria-hidden="true" />
+          {pinned && <Dust />}
 
           {/* Section label lives above the scenes, so it can never sit on top
               of a headline that is sliding in. */}
@@ -559,6 +561,9 @@ export default function Home() {
           <div className="scenes">
             <section {...sceneProps(0)} aria-label="Introduction">
               <div className="scene-inner hero-scene">
+                <svg className="hero-birds" viewBox="0 0 92 34" aria-hidden="true" focusable="false">
+                  <path d="M3 12c6-8 12-8 18 0M25 23c5-6 10-6 15 0M58 9c6-8 12-8 18 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
                 <div className="hero-mid">
                   <p className="scene-kicker hero-kicker">
                     <span className="scene-chapter">01</span>
@@ -609,11 +614,6 @@ export default function Home() {
                 <p className="scene-kicker">
                   <span className="scene-chapter">02</span>
                   <span>~/hello</span>
-                </p>
-                <p className="boot-line" aria-hidden="true">
-                  <b>devendra@portfolio</b>
-                  <span>~ % ./boot --enter</span>
-                  <i />
                 </p>
                 <h2 className="hello-title" aria-label="Hi, I'm Devendra.">
                   <span className="hello-hi">Hi, I&apos;m</span>

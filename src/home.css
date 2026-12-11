@@ -160,8 +160,8 @@
 .grain {
   z-index: 30;
   /* No blend mode: overlay forces a full-screen blend pass on every frame
-     during scroll. Plain low-opacity noise reads the same at this weight. */
-  opacity: 0.12;
+     during scroll. Plain noise at this weight reads the same. */
+  opacity: 0.22;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
 }
 
@@ -629,6 +629,39 @@
   50% { transform: rotate(2deg); }
 }
 
+@keyframes birdDrift {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(-4px) translateX(6px); }
+}
+
+@keyframes heroBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.hero-birds {
+  position: absolute;
+  top: clamp(12%, 10vh, 16%);
+  right: clamp(10%, 6vw, 16%);
+  z-index: 3;
+  width: clamp(60px, 5vw, 120px);
+  height: auto;
+  color: var(--muted);
+  opacity: 0.6;
+  animation: birdDrift 7s ease-in-out infinite;
+}
+
+.hero-art {
+  animation: heroBob 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-birds,
+  .hero-art {
+    animation: none;
+  }
+}
+
 .float-tag {
   animation: tagSway 6s ease-in-out infinite;
 }
@@ -726,6 +759,8 @@
 /* ---------- Hello scene ---------- */
 .hello-scene {
   justify-content: center;
+  align-items: center;
+  text-align: center;
 }
 
 .hello-title {
@@ -759,17 +794,21 @@
   width: min(430px, 52%);
   height: auto;
   margin-top: 4px;
+  margin-left: auto;
+  margin-right: auto;
   color: var(--accent);
 }
 
 .hello-foot {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: clamp(20px, 4vw, 48px);
-  width: min(100%, 980px);
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: clamp(10px, 2vh, 18px);
+  width: min(100%, 640px);
   margin-top: clamp(18px, 4vh, 40px);
   padding-top: 16px;
   border-top: 1px solid var(--hair);
+  text-align: center;
 }
 
 .hello-lede {
@@ -785,7 +824,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  text-align: right;
+  text-align: center;
 }
 
 .boot-line {
@@ -836,10 +875,9 @@
 }
 
 .doodle--b {
-  bottom: 22%;
-  left: 5%;
+  top: 60%;
+  right: 10%;
   font-size: clamp(20px, 2.4vw, 34px);
-  animation-direction: reverse;
 }
 
 /* ---------- Craft scene ---------- */
@@ -1090,8 +1128,8 @@
 
 .work-body {
   display: grid;
-  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.7fr);
-  gap: clamp(24px, 3.4vw, 56px);
+  grid-template-columns: minmax(210px, 0.55fr) minmax(0, 1.95fr);
+  gap: clamp(20px, 2.6vw, 44px);
   align-items: center;
   min-height: 0;
 }
@@ -1135,7 +1173,7 @@
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
-  width: clamp(340px, 38vw, 620px);
+  width: clamp(340px, 42vw, 700px);
   padding: 9px 9px 15px;
   border-radius: 13px;
   background: var(--card);
@@ -2020,9 +2058,9 @@
 
 .hero-character {
   position: absolute;
-  right: 6%;
-  bottom: 4%;
-  width: clamp(84px, 9vw, 132px);
+  right: 5%;
+  bottom: 5%;
+  width: clamp(120px, 12.5vw, 185px);
   z-index: 4;
 }
 
