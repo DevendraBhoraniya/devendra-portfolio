@@ -669,6 +669,42 @@
   animation: heroBob 7s ease-in-out infinite;
 }
 
+/* Floating glyphs around the monitor, popping in as the scroll starts. */
+.hero-chip {
+  position: absolute;
+  z-index: 4;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.chip-a {
+  top: 6%;
+  left: 10%;
+  color: var(--butter);
+  font-size: clamp(20px, 2.6vw, 36px);
+}
+
+.chip-b {
+  top: 30%;
+  right: -6%;
+  padding: 6px 10px;
+  border: 1.5px solid #17120f;
+  border-radius: 999px;
+  background: var(--butter);
+  color: #17120f;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28);
+}
+
+.chip-c {
+  bottom: 20%;
+  left: 4%;
+  color: var(--paper);
+  font-size: clamp(18px, 2.2vw, 30px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-birds,
   .hero-art {
@@ -1083,7 +1119,7 @@
   max-width: 24ch;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(32px, 4.6vw, 74px);
+  font-size: clamp(36px, 5.4vw, 86px);
   line-height: 1.02;
   letter-spacing: -0.03em;
   text-align: center;
@@ -1105,7 +1141,7 @@
 .belief-beat h3 {
   margin-bottom: 14px;
   font-family: var(--font-mega);
-  font-size: clamp(28px, 4vw, 54px);
+  font-size: clamp(34px, 5vw, 72px);
   font-weight: 400;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -1113,8 +1149,8 @@
 }
 
 .belief-beat p {
-  max-width: 44ch;
-  font-size: clamp(14px, 1.3vw, 18px);
+  max-width: 52ch;
+  font-size: clamp(15px, 1.4vw, 20px);
   line-height: 1.55;
   color: var(--muted);
 }
@@ -1144,7 +1180,7 @@
 .belief-d h2 {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(30px, 4.4vw, 64px);
+  font-size: clamp(32px, 4.8vw, 72px);
   line-height: 1.08;
   letter-spacing: -0.02em;
   max-width: 18ch;
@@ -1193,14 +1229,12 @@
 }
 
 .work-word {
-  font-size: clamp(44px, 5.2vw, 84px);
+  font-size: clamp(24px, 3vw, 42px);
+  white-space: nowrap;
 }
 
 .work-body {
-  display: grid;
-  grid-template-columns: minmax(210px, 0.55fr) minmax(0, 1.95fr);
-  gap: clamp(20px, 2.6vw, 44px);
-  align-items: center;
+  display: block;
   min-height: 0;
 }
 
@@ -1208,13 +1242,15 @@
   position: relative;
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: clamp(12px, 1.8vh, 20px);
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: clamp(10px, 1.6vw, 28px);
+  margin-bottom: clamp(20px, 3vh, 34px);
 }
 
 .work-copy {
-  max-width: 30ch;
+  max-width: 34ch;
   font-size: clamp(12.5px, 1.1vw, 14.5px);
   line-height: 1.55;
   color: var(--muted);
@@ -1224,7 +1260,7 @@
   position: relative;
   z-index: 1;
   min-width: 0;
-  margin-right: calc(var(--edge) * -1);
+  margin: 0 calc(var(--edge) * -1);
   padding: 18px 0;
   overflow: hidden;
   /* Cards leave through the left edge under a wide fade, so the cut reads as
@@ -1243,7 +1279,7 @@
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
-  width: clamp(340px, 42vw, 700px);
+  width: clamp(420px, 56vw, 880px);
   padding: 9px 9px 15px;
   border-radius: 13px;
   background: var(--card);
@@ -1257,7 +1293,7 @@
 
 .work-tile-cover {
   position: relative;
-  height: clamp(200px, 30vh, 330px);
+  height: clamp(260px, 44vh, 500px);
   overflow: hidden;
   border-radius: 8px;
   background: #e3d9c9;

@@ -435,6 +435,8 @@ export default function Home() {
 
       // 0 Intro — the name holds, the panel drifts, then one dive out through
       // the screen. Tunnel timing ported: in from squashed ellipse, blast, fade.
+      reveal('.hero-chip', { scale: 0, opacity: 0, yPercent: 60 },
+        { scale: 1, opacity: 1, yPercent: 0, duration: 0.55, stagger: 0.08, ease: 'back.out(1.8)' }, 0.35)
       tl.to('.hero-dive', { scale: 1.06, duration: 1.7, ease: 'power1.inOut', transformOrigin: '50% 60%' }, 0.3)
         .to('.hero-words', { yPercent: -6, duration: 2.0, ease: 'none' }, 0)
         .to('.scroll-hint', { autoAlpha: 0, duration: 0.3, ease: 'none' }, START[1] - 2.0)
@@ -520,7 +522,7 @@ export default function Home() {
       reveal('.work-tile', { opacity: 0, y: 80, rotate: 2 },
         { opacity: 1, y: 0, rotate: 0, stagger: 0.08, duration: 0.6, ease: 'power3.out' }, START[4] + HANDOFF + 1.2)
       reveal('.work-row', { x: 0 },
-        { x: () => getWorkRailX(), duration: START[5] - HANDOFF - (START[4] + HANDOFF + 0.85), ease: 'power1.inOut' },
+        { x: () => getWorkRailX(), duration: START[5] - HANDOFF - (START[4] + HANDOFF + 0.85), ease: 'power1.inOut', invalidateOnRefresh: true },
         START[4] + HANDOFF + 0.85)
       tl.to('.work-scene', { yPercent: -18, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, START[5] - 0.5)
         .set(sceneEls[4], { autoAlpha: 0 }, START[5])
@@ -567,7 +569,8 @@ export default function Home() {
         { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[8] + HANDOFF + 0.55)
       reveal('.contact-aside', { opacity: 0, x: 20 },
         { opacity: 1, x: 0, duration: 0.45, ease: 'none' }, START[8] + HANDOFF + 0.65)
-      reveal('.contact-terminal', { y: 30 }, { y: 0, duration: 0.45, ease: 'none' }, START[8] + HANDOFF + 0.7)
+      reveal('.contact-terminal p, .contact-terminal-bar', { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out' }, START[8] + HANDOFF + 0.7)
       reveal('.contact-links a', { opacity: 0, x: -16 },
         { opacity: 1, x: 0, stagger: 0.08, duration: 0.4, ease: 'none' }, START[8] + HANDOFF + 0.8)
       reveal('.contact-cta', { opacity: 0, y: 24 },
@@ -742,6 +745,9 @@ export default function Home() {
                     <span className="hero-blob" />
                     <span className="float-tag">devendra.os · v1.0</span>
                     <HeroMachine />
+                    <span className="hero-chip chip-a" aria-hidden="true">✦</span>
+                    <span className="hero-chip chip-b" aria-hidden="true">&lt;/&gt;</span>
+                    <span className="hero-chip chip-c" aria-hidden="true">⌘</span>
                   </div>
                   <Character className="hero-character" />
                 </div>
