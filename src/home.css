@@ -1300,7 +1300,7 @@
 .work-word {
   position: relative;
   z-index: 1;
-  font-size: clamp(52px, 6.8vw, 116px);
+  font-size: clamp(64px, 9vw, 150px);
   line-height: 0.88;
 }
 
@@ -1310,39 +1310,31 @@
 
 .work-body {
   position: relative;
-  display: grid;
-  grid-template-columns: 34% 66%;
-  align-items: center;
+  display: block;
   min-height: 0;
 }
 
-/* Intro sits in its own column; the rail starts after it, one thing after
-   another — no overlap, no gradient occlusion. */
-.work-intro {
-  position: relative;
-  z-index: 2;
-  padding-right: 28px;
-}
+/* The intro is the rail's first panel: full-width title block, then cards. */
 
 .work-character {
   position: absolute;
-  top: -56px;
-  left: 6px;
-  width: 88px;
+  top: -34px;
+  left: 22px;
+  width: 104px;
   z-index: 0;
   pointer-events: none;
 }
 
 .work-copy {
-  margin-top: 20px;
-  max-width: 30ch;
-  font-size: clamp(12.5px, 1.1vw, 14.5px);
+  margin-top: 22px;
+  max-width: 44ch;
+  font-size: clamp(14px, 1.3vw, 18px);
   line-height: 1.55;
   color: var(--muted);
 }
 
-.work-intro .scene-link {
-  margin-top: 16px;
+.work-rail-panel .scene-link {
+  margin-top: 18px;
 }
 
 .work-rail {
@@ -1365,6 +1357,17 @@
   padding-right: 24px;
 }
 
+/* Intro panel leading the rail at full width, then cards one after another. */
+.work-rail-panel {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(100vw - var(--frame) * 2 - var(--edge) * 2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 24px;
+}
+
 @media (max-width: 900px) {
   .work-intro {
     position: relative;
@@ -1377,12 +1380,12 @@
   }
 
   .work-character {
-    top: -36px;
-    width: 64px;
+    top: -28px;
+    width: 76px;
   }
 
   .work-word {
-    font-size: clamp(40px, 13vw, 64px);
+    font-size: clamp(44px, 13vw, 72px);
   }
 
   .work-row {

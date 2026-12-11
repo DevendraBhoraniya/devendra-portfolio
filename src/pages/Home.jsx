@@ -523,10 +523,12 @@ export default function Home() {
         { y: 0, opacity: 1, duration: 0.35, ease: 'none' }, START[3] + 10.1)
 
       // 4 Work — head rises, cards stagger in (0.6 power3.out), track runs 3.6-style.
-      reveal('.work-intro .char', { opacity: 0, yPercent: 80 },
+      reveal('.work-rail-panel .char', { opacity: 0, yPercent: 80 },
         { opacity: 1, yPercent: 0, stagger: 0.08, duration: 0.6, ease: 'power3.out' }, START[4] + HANDOFF)
-      reveal('.work-copy, .work-intro .scene-link', { opacity: 0, y: 20 },
+      reveal('.work-copy, .work-rail-panel .scene-link', { opacity: 0, y: 20 },
         { opacity: 1, y: 0, stagger: 0.12, duration: 0.6, ease: 'power2.out' }, START[4] + HANDOFF + 0.9)
+      reveal('.work-character', { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.8)' }, START[4] + HANDOFF + 0.15)
       reveal('.work-tile', { opacity: 0, y: 80, rotate: 2 },
         { opacity: 1, y: 0, rotate: 0, stagger: 0.08, duration: 0.6, ease: 'power3.out' }, START[4] + HANDOFF + 1.2)
       reveal('.work-row', { x: 0 },
@@ -905,17 +907,17 @@ export default function Home() {
                   <span>~/work</span>
                 </p>
                 <div className="work-body">
-                  <div className="work-intro">
-                    <Character className="work-character" />
-                    <h2 className="mega work-word" aria-label="Selected work.">
-                      <span className="work-line"><SplitText text="Selected" /></span>
-                      <span className="work-line"><SplitText text="Work." /></span>
-                    </h2>
-                    <p className="work-copy">Concepts and prototypes, labelled by what they actually are.</p>
-                    <Link className="scene-link" to="/work">All work <span aria-hidden="true">↗</span></Link>
-                  </div>
                   <div className="work-rail" aria-label="Project rail">
                     <div className="work-row">
+                      <div className="work-rail-panel">
+                        <Character className="work-character" />
+                        <h2 className="mega work-word" aria-label="Selected work.">
+                          <span className="work-line"><SplitText text="Selected" /></span>
+                          <span className="work-line"><SplitText text="Work." /></span>
+                        </h2>
+                        <p className="work-copy">Concepts and prototypes, labelled by what they actually are.</p>
+                        <Link className="scene-link" to="/work">All work <span aria-hidden="true">↗</span></Link>
+                      </div>
                       {projects.map((project, index) => (
                         <Link key={project.slug} className="work-tile" to={`/work/${project.slug}`}>
                           <div className="work-tile-meta">
