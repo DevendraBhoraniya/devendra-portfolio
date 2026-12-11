@@ -522,18 +522,18 @@ export default function Home() {
       reveal('.belief-d p', { y: 20, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.35, ease: 'none' }, START[3] + 10.1)
 
-      // 4 Work — head rises, cards stagger in (0.6 power3.out), track runs 3.6-style.
+      // 4 Work — intro text fully lands first, then tiles, then the track runs.
       reveal('.work-rail-panel .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.08, duration: 0.6, ease: 'power3.out' }, START[4] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.06, duration: 0.6, ease: 'power3.out' }, START[4] + HANDOFF)
       reveal('.work-copy, .work-rail-panel .scene-link', { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.6, ease: 'power2.out' }, START[4] + HANDOFF + 0.9)
+        { opacity: 1, y: 0, stagger: 0.12, duration: 0.6, ease: 'power2.out' }, START[4] + HANDOFF + 0.5)
       reveal('.work-character', { scale: 0, opacity: 0 },
         { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.8)' }, START[4] + HANDOFF + 0.15)
       reveal('.work-tile', { opacity: 0, y: 80, rotate: 2 },
-        { opacity: 1, y: 0, rotate: 0, stagger: 0.08, duration: 0.6, ease: 'power3.out' }, START[4] + HANDOFF + 1.2)
+        { opacity: 1, y: 0, rotate: 0, stagger: 0.08, duration: 0.6, ease: 'power3.out' }, START[4] + HANDOFF + 0.8)
       reveal('.work-row', { x: 0 },
-        { x: () => getWorkRailX(), duration: START[5] - HANDOFF - (START[4] + HANDOFF + 0.85), ease: 'power1.inOut', invalidateOnRefresh: true },
-        START[4] + HANDOFF + 0.85)
+        { x: () => getWorkRailX(), duration: START[5] - HANDOFF - (START[4] + HANDOFF + 1.7), ease: 'power1.inOut', invalidateOnRefresh: true },
+        START[4] + HANDOFF + 1.7)
       tl.to('.work-scene', { yPercent: -18, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, START[5] - 0.5)
         .set(sceneEls[4], { autoAlpha: 0 }, START[5])
 
