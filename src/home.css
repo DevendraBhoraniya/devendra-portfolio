@@ -1320,16 +1320,19 @@
   margin: 0 calc(var(--edge) * -1);
   padding: 18px 0;
   overflow: hidden;
-  /* Cards leave through the left edge under a wide fade, so the cut reads as
-     a rail, not a clipped card. */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 96%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 96%, transparent 100%);
+  /* Thin edge fades only: cards rest fully inside the solid zone on both
+     sides instead of bleeding into a wide ghosted border. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 97.5%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 97.5%, transparent 100%);
 }
 
 .work-row {
   display: flex;
   gap: clamp(14px, 1.6vw, 24px);
   width: max-content;
+  /* Rest inset so the first/last cards sit inside the solid mask zone. */
+  padding-left: clamp(28px, 4.6vw, 72px);
+  padding-right: clamp(28px, 4.6vw, 72px);
 }
 
 .work-tile {

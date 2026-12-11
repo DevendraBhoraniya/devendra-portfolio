@@ -110,7 +110,7 @@ export default function Home() {
     const row = document.querySelector('.work-row')
     const rail = document.querySelector('.work-rail')
     if (!row || !rail) return 0
-    return -Math.max(0, row.scrollWidth - rail.clientWidth + 48)
+    return -Math.max(0, row.scrollWidth - rail.clientWidth + 24)
   }
 
   useEffect(() => {
