@@ -937,7 +937,7 @@
 
 /* ---------- Craft scene ---------- */
 .craft-scene {
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .craft-head {
@@ -946,7 +946,7 @@
   align-items: center;
   text-align: center;
   gap: 0;
-  margin: clamp(6px, 1.4vh, 14px) 0 0;
+  margin: clamp(24px, 7vh, 72px) 0 0;
 }
 
 .craft-small {
@@ -973,11 +973,13 @@
   color: var(--accent);
 }
 
-/* Kit anchored centre, below the word: it builds while the word dims. */
+/* Kit anchored dead-centre: it builds over the fading word. `translate`
+   (not transform) keeps centring independent of GSAP's transform tweens. */
 .craft-kit {
   position: absolute;
   left: 50%;
-  top: 60%;
+  top: 50%;
+  translate: 0 -50%;
   margin-left: calc(min(340px, 72vw) / -2);
   width: min(340px, 72vw);
 }
@@ -986,7 +988,7 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 10%;
+  top: calc(50% + 150px);
   width: max-content;
   max-width: 46ch;
   text-align: center;
@@ -996,7 +998,8 @@
   .craft-kit {
     left: 50%;
     right: auto;
-    top: 62%;
+    top: 50%;
+    translate: 0 -50%;
     bottom: auto;
     margin-left: calc(min(260px, 68vw) / -2);
     width: min(260px, 68vw);

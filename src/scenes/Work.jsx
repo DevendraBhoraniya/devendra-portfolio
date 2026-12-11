@@ -18,7 +18,6 @@ export default function WorkScene({ sp }) {
           <div className="work-rail" aria-label="Project rail">
             <div className="work-row">
               <div className="work-rail-panel">
-                <Character className="work-character" />
                 <h2 className="mega work-word" aria-label="Selected work.">
                   <span className="work-line"><SplitText text="Selected" /></span>
                   <span className="work-line"><SplitText text="Work." /></span>
