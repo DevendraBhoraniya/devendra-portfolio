@@ -28,15 +28,15 @@ const pinQuery = '(min-width: 901px) and (prefers-reduced-motion: no-preference)
 // about 3.1, contact 2.1 (30.3 total). Lab has no reference equivalent and
 // keeps its own 2.5s beat between work and place.
 const BEATS = [
-  ['hero', 4.0],
+  ['hero', 3.7],
   ['hello', 3.7],
-  ['craft', 2.9],
+  ['craft', 3.5],
   ['beliefs', 11.5],
-  ['work', 5.4],
-  ['lab', 2.5],
-  ['place', 2.6],
-  ['care', 3.1],
-  ['contact', 2.2],
+  ['work', 5.0],
+  ['lab', 3.0],
+  ['place', 3.2],
+  ['care', 3.6],
+  ['contact', 3.2],
 ]
 const STORY = BEATS.reduce((sum, [, seconds]) => sum + seconds, 0)
 const START = BEATS.reduce((starts, beat, i) => {
@@ -321,7 +321,7 @@ export default function Home() {
   }, [])
 
   // One master timeline for the whole story, scrubbed by one ScrollTrigger.
-  // Scene i owns [START[i], START[i] + length) of a 37.9s story, so adding or
+  // Scene i owns [START[i], START[i] + length) of a 40.4s story, so adding or
   // resizing a scene only moves the beats after it.
   useEffect(() => {
     if (!pinned) return
@@ -382,7 +382,7 @@ export default function Home() {
         const btn = li.querySelector('button')
         if (btn) btn.setAttribute('aria-current', i === entered ? 'true' : 'false')
       })
-      if (time >= START[SLIDE_COUNT - 1] + 1.9) handoffCursor()
+      if (time >= START[SLIDE_COUNT - 1] + 2.9) handoffCursor()
       if (next > 0) rememberIntro()
     }
 
@@ -452,11 +452,11 @@ export default function Home() {
       reveal('.hello-title .char', { opacity: 0, yPercent: 150, rotate: () => gsap.utils.random(-45, 45) },
         { opacity: 1, yPercent: 0, rotate: i => [-4, 3, -2, 5, -3, 2, -5, 3, 4, -2, 3, -4, 2, -3][i % 14], stagger: 0.06, duration: 0.8, ease: 'back.out(1.7)' }, START[1] - 0.7)
       reveal('.hello-scene .doodle', { opacity: 0, scale: 0, rotate: -120 },
-        { opacity: 1, scale: 1, rotate: 0, stagger: 0.08, duration: 0.5, ease: 'back.out(2.4)' }, START[1] - 0.4)
+        { opacity: 1, scale: 1, rotate: 0, stagger: 0.08, duration: 0.5, ease: 'back.out(2.4)' }, START[1] + 0.65)
       reveal('.hello-squiggle path', { strokeDashoffset: 420 },
-        { strokeDashoffset: 0, duration: 0.6, ease: 'none' }, START[1])
+        { strokeDashoffset: 0, duration: 0.6, ease: 'none' }, START[1] + 0.6)
       reveal('.hello-foot p', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4, ease: 'none' }, START[1] + 0.1)
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4, ease: 'none' }, START[1] + 0.95)
       tl.to('.hello-title', { scale: 8, autoAlpha: 0, transformOrigin: '46% 55%', duration: 1.0, ease: 'power2.in' }, START[2] - 1.0)
         .to('.hello-scene .doodle', { scale: 1.6, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, START[2] - 0.7)
         .to('.hello-foot p', { autoAlpha: 0, duration: 0.3, ease: 'none' }, START[2] - 0.7)
@@ -466,20 +466,20 @@ export default function Home() {
       // swatches fly in and assemble, then the card pops beside the dimmed word.
       reveal('.craft-small', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[2] + HANDOFF + 0.1)
       reveal('.craft-head .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.06, duration: 0.7, ease: 'back.out(1.7)' }, START[2] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.05, duration: 0.6, ease: 'back.out(1.7)' }, START[2] + HANDOFF)
       tl.fromTo('.craft-word', { '--wg': 1 },
-        { '--wg': 1.16, duration: 1.3, ease: 'power3.out' }, START[2] + HANDOFF + 0.05)
+        { '--wg': 1.16, duration: 1.1, ease: 'power3.out' }, START[2] + HANDOFF + 0.05)
       tl.fromTo('.kit-swatches i',
         { x: i => (i - 2) * 70, y: -36, scale: 0.4, autoAlpha: 0 },
-        { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: 0.9, stagger: 0.05, ease: 'power3.out' },
-        START[2] + HANDOFF + 0.35)
+        { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: 0.6, stagger: 0.05, ease: 'power3.out' },
+        START[2] + HANDOFF + 1.15)
       tl.fromTo('.kit-card', { scale: 0.6, autoAlpha: 0, rotate: 4 },
-        { scale: 1, autoAlpha: 1, rotate: 0, duration: 0.5, ease: 'back.out(1.4)' }, START[2] + HANDOFF + 1.1)
-      tl.to('.craft-word', { opacity: 0.25, duration: 0.5, ease: 'none' }, START[2] + HANDOFF + 1.1)
+        { scale: 1, autoAlpha: 1, rotate: 0, duration: 0.5, ease: 'back.out(1.4)' }, START[2] + HANDOFF + 1.55)
+      tl.to('.craft-word', { opacity: 0.25, duration: 0.5, ease: 'none' }, START[2] + HANDOFF + 1.55)
       reveal('.craft-item', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.55, ease: 'power3.out' }, START[2] + HANDOFF + 0.85)
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.45, ease: 'power3.out' }, START[2] + HANDOFF + 1.5)
       reveal('.craft-scene .scene-caption', { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[2] + HANDOFF + 1.2)
+        { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[2] + HANDOFF + 1.7)
       tl.to(['.craft-kit', '.craft-small', '.craft-item', '.craft-scene .scene-caption'],
         { yPercent: -30, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, START[3] - 0.7)
         .to('.craft-word', { scale: 2.2, autoAlpha: 0, duration: 0.7, ease: 'power2.in', transformOrigin: 'left center' }, START[3] - 0.7)
@@ -502,18 +502,18 @@ export default function Home() {
         reveal(`${beat} h3 .char`, { y: 36, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.35, stagger: 0.018, ease: 'power3.out' }, t + 0.05)
         reveal(`${beat} p:not(.belief-kick)`, { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.3, ease: 'none' }, t + 0.25)
+          { y: 0, opacity: 1, duration: 0.3, ease: 'none' }, t + 0.55)
         tl.to(beat, { y: -40, autoAlpha: 0, duration: 0.25, ease: 'power2.in' }, t + 1.25)
       }
       reveal('.belief-c-lede', { opacity: 0, y: 20 },
         { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[3] + 7.15)
       reveal('.belief-mega .char', { scale: 0.7, opacity: 0 },
-        { scale: 1, opacity: 1, stagger: 0.05, duration: 0.4, ease: 'back.out(1.6)' }, START[3] + 7.45)
+        { scale: 1, opacity: 1, stagger: 0.05, duration: 0.4, ease: 'back.out(1.6)' }, START[3] + 7.6)
       reveal('.belief-spark', { scale: 0, opacity: 0, rotation: -120 },
-        { scale: 1, opacity: 1, rotation: 0, duration: 0.5, stagger: 0.08, ease: 'back.out(2.4)' }, START[3] + 8.0)
+        { scale: 1, opacity: 1, rotation: 0, duration: 0.5, stagger: 0.08, ease: 'back.out(2.4)' }, START[3] + 8.15)
       // Clip-rect wipe: the underline draws left-to-right under the word.
       tl.fromTo('.strike-clip', { attr: { width: 0 } },
-        { attr: { width: 400 }, duration: 0.9, ease: 'power2.inOut' }, START[3] + 8.3)
+        { attr: { width: 400 }, duration: 0.9, ease: 'power2.inOut' }, START[3] + 8.45)
       tl.to('.belief-c', { y: -40, autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, START[3] + 9.5)
       reveal('.belief-d h2', { y: 40, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, START[3] + 9.85)
@@ -537,54 +537,54 @@ export default function Home() {
       tl.to('.work-scene', { yPercent: -18, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, START[5] - 0.5)
         .set(sceneEls[4], { autoAlpha: 0 }, START[5])
 
-      // 5 Lab
+      // 5 Lab — title lands, then rows, then caption.
       reveal('.lab-title .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.05, duration: 0.55, ease: 'back.out(1.7)' }, START[5] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.04, duration: 0.5, ease: 'back.out(1.7)' }, START[5] + HANDOFF)
       reveal('.lab-row', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.12, duration: 0.5, ease: 'power2.out' }, START[5] + HANDOFF + 0.45)
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.45, ease: 'power2.out' }, START[5] + HANDOFF + 0.85)
       reveal('.lab-scene .scene-caption', { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, START[5] + HANDOFF + 0.6)
+        { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, START[5] + HANDOFF + 1.2)
 
       // 6 Place — words slide in from the right, the vehicle crosses scrubbed
       // with spinning wheels, hills parallax (all ported durations, ease none).
       reveal('.place-word', { opacity: 0, xPercent: 70 },
         { opacity: 1, xPercent: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' }, START[6] + HANDOFF)
       tl.fromTo('.place-vehicle', { x: () => -window.innerWidth * 0.35 },
-        { x: () => window.innerWidth * 1.1, duration: 2.0, ease: 'none' }, START[6] + 0.35)
-        .fromTo('.place-wheel', { rotation: 0 }, { rotation: -1080, duration: 2.0, ease: 'none' }, START[6] + 0.35)
-      reveal('.place-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[6] + 0.95)
+        { x: () => window.innerWidth * 1.1, duration: 2.0, ease: 'none' }, START[6] + 1.2)
+        .fromTo('.place-wheel', { rotation: 0 }, { rotation: -1080, duration: 2.0, ease: 'none' }, START[6] + 1.2)
+      reveal('.place-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[6] + 2.1)
       tl.fromTo('.place-hills-back', { xPercent: -4 }, { xPercent: 4, duration: BEATS[6][1], ease: 'none' }, START[6])
       tl.fromTo('.place-hills-front', { xPercent: 3 }, { xPercent: -5, duration: BEATS[6][1], ease: 'none' }, START[6])
       tl.to('.place-word', { xPercent: -70, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: 'power2.in' }, START[7] - 0.95)
         .to('.place-caption', { autoAlpha: 0, duration: 0.3, ease: 'none' }, START[7] - 0.6)
         .set(sceneEls[6], { autoAlpha: 0 }, START[7])
 
-      // 7 Care — statement words rise (0.6 power3.out), sub-group settles (0.5 none).
+      // 7 Care — statement lands, then columns, tags, foot in turn.
       reveal('.about-statement .char', { opacity: 0, yPercent: 80 },
-        { opacity: 1, yPercent: 0, stagger: 0.015, duration: 0.6, ease: 'power3.out' }, START[7] + HANDOFF)
+        { opacity: 1, yPercent: 0, stagger: 0.012, duration: 0.5, ease: 'power3.out' }, START[7] + HANDOFF)
       reveal('.about-cols p', { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.5, ease: 'none' }, START[7] + HANDOFF + 0.65)
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.45, ease: 'none' }, START[7] + HANDOFF + 1.05)
       reveal('.about-tags li', { opacity: 0, scale: 0.8 },
-        { opacity: 1, scale: 1, stagger: 0.06, duration: 0.5, ease: 'none' }, START[7] + HANDOFF + 0.85)
+        { opacity: 1, scale: 1, stagger: 0.05, duration: 0.4, ease: 'none' }, START[7] + HANDOFF + 1.65)
       reveal('.about-foot', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.5, ease: 'none' }, START[7] + HANDOFF + 1.15)
+        { opacity: 1, y: 0, duration: 0.35, ease: 'none' }, START[7] + HANDOFF + 1.9)
       tl.to(sceneEls[7], { scale: 0.92, autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, START[8] - 0.45)
 
       // 8 Contact — headline, character pop (ported sign values), tunnel returns.
       reveal('.contact-mega .char', { opacity: 0, yPercent: 100 },
         { opacity: 1, yPercent: 0, stagger: 0.06, duration: 0.8, ease: 'back.out(1.7)' }, START[8] + HANDOFF)
       reveal('.contact-character', { opacity: 0, scale: 0.6, rotate: -20 },
-        { opacity: 1, scale: 1, rotate: 0, duration: 0.45, ease: 'back.out(2)' }, START[8] + HANDOFF + 0.45)
+        { opacity: 1, scale: 1, rotate: 0, duration: 0.45, ease: 'back.out(2)' }, START[8] + HANDOFF + 1.4)
       reveal('.contact-lede', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[8] + HANDOFF + 0.55)
+        { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[8] + HANDOFF + 1.5)
       reveal('.contact-aside', { opacity: 0, x: 20 },
-        { opacity: 1, x: 0, duration: 0.45, ease: 'none' }, START[8] + HANDOFF + 0.65)
+        { opacity: 1, x: 0, duration: 0.45, ease: 'none' }, START[8] + HANDOFF + 1.65)
       reveal('.contact-terminal p, .contact-terminal-bar', { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out' }, START[8] + HANDOFF + 0.7)
+        { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out' }, START[8] + HANDOFF + 1.7)
       reveal('.contact-links a', { opacity: 0, x: -16 },
-        { opacity: 1, x: 0, stagger: 0.08, duration: 0.4, ease: 'none' }, START[8] + HANDOFF + 0.8)
+        { opacity: 1, x: 0, stagger: 0.08, duration: 0.4, ease: 'none' }, START[8] + HANDOFF + 1.85)
       reveal('.contact-cta', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.45, ease: 'none' }, START[8] + HANDOFF + 0.9)
+        { opacity: 1, y: 0, duration: 0.45, ease: 'none' }, START[8] + HANDOFF + 2.0)
       tl.fromTo('.tunnel', { scale: 9, autoAlpha: 0 },
         { scale: 1.2, autoAlpha: 1, duration: 0.9, ease: 'power2.out', immediateRender: false }, START[8])
         .to('.tunnel', { scale: 0.42, autoAlpha: 0, duration: 0.5, ease: 'none' }, START[8] + 0.9)
