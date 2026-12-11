@@ -406,16 +406,18 @@ export default function Home() {
         if (i === 0) {
           tl.set(el, { opacity: 1, scale: 1, yPercent: 0 }, 0)
         } else {
+          // Hello arrives early so its chars fly in while the tunnel blasts past.
+          const enterAt = i === 1 ? START[i] - 0.7 : START[i]
           tl.fromTo(
             el,
             { opacity: 0, scale: 0.96, yPercent: 1.5 },
             { opacity: 1, scale: 1, yPercent: 0, duration: HANDOFF, ease: 'power2.inOut' },
-            START[i],
+            enterAt,
           )
         }
         if (i === 0) {
-          tl.to(el, { scale: 22, yPercent: 0, duration: 1.1, ease: 'power3.in', transformOrigin: '50% 56%' }, START[1] - 1.1)
-          tl.to(el, { opacity: 0, duration: 0.25, ease: 'none' }, START[1] - 0.25)
+          tl.to(el, { scale: 22, yPercent: 0, duration: 1.1, ease: 'power3.in', transformOrigin: '50% 56%' }, START[1] - 2.0)
+          tl.to(el, { opacity: 0, duration: 0.25, ease: 'none' }, START[1] - 1.15)
         } else if (i < SLIDE_COUNT - 1 && !CUSTOM_EXIT.has(i)) {
           tl.to(el, { opacity: 0, scale: 1.04, yPercent: -1.5, duration: HANDOFF, ease: 'power2.inOut' }, START[i + 1] - HANDOFF)
         }
@@ -433,26 +435,26 @@ export default function Home() {
 
       // 0 Intro — the name holds, the panel drifts, then one dive out through
       // the screen. Tunnel timing ported: in from squashed ellipse, blast, fade.
-      tl.to('.hero-dive', { scale: 1.06, duration: 2.6, ease: 'power1.inOut', transformOrigin: '50% 60%' }, 0.3)
-        .to('.hero-words', { yPercent: -6, duration: 2.9, ease: 'none' }, 0)
-        .to('.scroll-hint', { autoAlpha: 0, duration: 0.3, ease: 'none' }, START[1] - 1.1)
-        .to(labelEl, { autoAlpha: 0, duration: 0.35, ease: 'none' }, START[1] - 1.1)
+      tl.to('.hero-dive', { scale: 1.06, duration: 1.7, ease: 'power1.inOut', transformOrigin: '50% 60%' }, 0.3)
+        .to('.hero-words', { yPercent: -6, duration: 2.0, ease: 'none' }, 0)
+        .to('.scroll-hint', { autoAlpha: 0, duration: 0.3, ease: 'none' }, START[1] - 2.0)
+        .to(labelEl, { autoAlpha: 0, duration: 0.35, ease: 'none' }, START[1] - 2.0)
         .fromTo('.tunnel', { scaleX: 0.3, scaleY: 0.08, autoAlpha: 0 },
-          { scaleX: 1.4, scaleY: 1.4, autoAlpha: 1, duration: 0.6, ease: 'power1.in' }, START[1] - 0.5)
-        .to('.tunnel', { scale: 9, duration: 0.7, ease: 'power2.in' }, START[1])
-        .to('.tunnel', { autoAlpha: 0, duration: 0.25, ease: 'none' }, START[1] + 0.5)
+          { scaleX: 1.4, scaleY: 1.4, autoAlpha: 1, duration: 0.6, ease: 'power1.in' }, START[1] - 1.4)
+        .to('.tunnel', { scale: 9, duration: 0.7, ease: 'power2.in' }, START[1] - 0.9)
+        .to('.tunnel', { autoAlpha: 0, duration: 0.25, ease: 'none' }, START[1] - 0.4)
         .to(labelEl, { autoAlpha: 1, duration: 0.4, ease: 'none' }, START[1] + HANDOFF)
 
       // 1 Hello — chars rise with random tilt settling to a hand-set pattern,
       // sparks pop, squiggle draws; exit zooms the title out (ported).
       reveal('.hello-title .char', { opacity: 0, yPercent: 150, rotate: () => gsap.utils.random(-45, 45) },
-        { opacity: 1, yPercent: 0, rotate: i => [-4, 3, -2, 5, -3, 2, -5, 3, 4, -2, 3, -4, 2, -3][i % 14], stagger: 0.06, duration: 0.8, ease: 'back.out(1.7)' }, START[1] + HANDOFF)
+        { opacity: 1, yPercent: 0, rotate: i => [-4, 3, -2, 5, -3, 2, -5, 3, 4, -2, 3, -4, 2, -3][i % 14], stagger: 0.06, duration: 0.8, ease: 'back.out(1.7)' }, START[1] - 0.7)
       reveal('.hello-scene .doodle', { opacity: 0, scale: 0, rotate: -120 },
-        { opacity: 1, scale: 1, rotate: 0, stagger: 0.08, duration: 0.5, ease: 'back.out(2.4)' }, START[1] + HANDOFF + 0.3)
+        { opacity: 1, scale: 1, rotate: 0, stagger: 0.08, duration: 0.5, ease: 'back.out(2.4)' }, START[1] - 0.4)
       reveal('.hello-squiggle path', { strokeDashoffset: 420 },
-        { strokeDashoffset: 0, duration: 0.6, ease: 'none' }, START[1] + HANDOFF + 0.7)
+        { strokeDashoffset: 0, duration: 0.6, ease: 'none' }, START[1])
       reveal('.hello-foot p', { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4, ease: 'none' }, START[1] + HANDOFF + 0.8)
+        { opacity: 1, y: 0, stagger: 0.1, duration: 0.4, ease: 'none' }, START[1] + 0.1)
       tl.to('.hello-title', { scale: 8, autoAlpha: 0, transformOrigin: '46% 55%', duration: 1.0, ease: 'power2.in' }, START[2] - 1.0)
         .to('.hello-scene .doodle', { scale: 1.6, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, START[2] - 0.7)
         .to('.hello-foot p', { autoAlpha: 0, duration: 0.3, ease: 'none' }, START[2] - 0.7)

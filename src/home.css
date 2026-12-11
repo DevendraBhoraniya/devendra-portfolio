@@ -211,6 +211,8 @@
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+  /* GSAP autoAlpha owns visibility from the first timeline build. */
+  opacity: 0;
 }
 
 .tunnel i {
@@ -219,8 +221,7 @@
   margin: auto;
   border: 1px solid color-mix(in srgb, var(--fg) 26%, transparent);
   border-radius: 50%;
-  opacity: 0;
-  transform: scale(0.12);
+  /* Visibility/scale live on the .tunnel container (GSAP autoAlpha + scale). */
 }
 
 .tunnel i:nth-child(3n) {
