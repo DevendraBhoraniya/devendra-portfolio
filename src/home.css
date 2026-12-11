@@ -1310,26 +1310,25 @@
 
 .work-body {
   position: relative;
-  display: block;
+  display: grid;
+  grid-template-columns: 34% 66%;
+  align-items: center;
   min-height: 0;
 }
 
+/* Intro sits in its own column; the rail starts after it, one thing after
+   another — no overlap, no gradient occlusion. */
 .work-intro {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  left: 0;
-  width: 35%;
-  z-index: 6;
+  position: relative;
+  z-index: 2;
   padding-right: 28px;
-  background: linear-gradient(90deg, var(--scene-bg) 84%, transparent);
 }
 
 .work-character {
   position: absolute;
-  top: -104px;
-  left: 10px;
-  width: 138px;
+  top: -56px;
+  left: 6px;
+  width: 88px;
   z-index: 0;
   pointer-events: none;
 }
@@ -1350,8 +1349,8 @@
   position: relative;
   z-index: 1;
   min-width: 0;
-  /* Bleeds to the stage right edge; left side is occluded by the intro. */
-  margin: 0 calc(var(--edge) * -1);
+  /* Own column right of the intro; hairline frame top/bottom. */
+  margin: 0;
   padding: 18px 0;
   overflow: hidden;
   border-top: 1px solid var(--hair);
@@ -1362,9 +1361,8 @@
   display: flex;
   gap: clamp(14px, 1.6vw, 24px);
   width: max-content;
-  /* First card starts clear of the intro block; last rests inside the frame. */
-  padding-left: 36%;
-  padding-right: 56px;
+  /* Cards start at the rail's left edge, right after the intro column. */
+  padding-right: 24px;
 }
 
 @media (max-width: 900px) {
@@ -1379,8 +1377,8 @@
   }
 
   .work-character {
-    top: -58px;
-    width: 92px;
+    top: -36px;
+    width: 64px;
   }
 
   .work-word {
