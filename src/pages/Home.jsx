@@ -142,15 +142,34 @@ export default function Home() {
   useEffect(() => {
     if (!window.matchMedia(pinQuery).matches) return
 
+    const wrap = document.querySelector('.hero-name-wrap')
+    const mid = document.querySelector('.hero-mid')
+    const cursorEl = document.querySelector('.hero-cursor')
+    const bounds = () => {
+      if (!wrap || !mid) return { x: 0, y: 0 }
+      const a = mid.getBoundingClientRect()
+      const n = wrap.getBoundingClientRect()
+      return { x: n.left - a.left, y: n.top - a.top }
+    }
+
     gsap.set('.machine-lid', { svgOrigin: '400 142' })
     gsap.set('.boot-line', { opacity: 0, y: 8 })
     gsap.set('.machine-boot', { opacity: 1 })
     gsap.set('.machine-screen', { opacity: 0 })
     gsap.set('.machine-lid', { opacity: 0, scaleY: 1 })
     gsap.set('.scroll-hint', { opacity: 0, y: 20 })
+    gsap.set('.hero-dim', { opacity: 0 })
+    gsap.set('.hero-select-label', { opacity: 0 })
+    if (cursorEl && wrap) {
+      gsap.set(cursorEl, {
+        x: () => bounds().x + wrap.offsetWidth + 120,
+        y: () => bounds().y + wrap.offsetHeight + 160,
+        opacity: 0,
+      })
+    }
 
     const selectEl = document.querySelector('.hero-select')
-    if (selectEl) gsap.set(selectEl, { attr: { inset: '-8px -8px' } })
+    if (selectEl) gsap.set(selectEl, { attr: { inset: '-8px -12px' } })
 
     if (introSeen()) {
       gsap.set('.boot-line', { opacity: 1, y: 0 })
@@ -159,14 +178,41 @@ export default function Home() {
       gsap.set('.machine-lid', { opacity: 1, scaleY: 1 })
       gsap.set('.scroll-hint', { opacity: 1, y: 0 })
       gsap.set('.typed-text', { text: 'open /mind' })
-      if (selectEl) gsap.set(selectEl, { attr: { inset: '-8px -12px' } })
+      gsap.set('.hero-name', { opacity: 1, scale: 1, letterSpacing: '-0.01em', fontWeight: 600 })
+      gsap.set('.hero-dim', { opacity: 1 })
+      gsap.set('.hero-select-label', { opacity: 1 })
       return
     }
 
-    // Boot timeline - plays automatically on mount (~2s total, glides not snaps)
+    // After the drag, the prop cursor wanders the name until the visitor's own
+    // mouse takes over — that is when the custom cursor becomes the real one.
+    let idleTween = null
+    const startIdle = () => {
+      if (!cursorEl || !wrap) return
+      idleTween = gsap.to(cursorEl, {
+        x: () => bounds().x + wrap.offsetWidth * gsap.utils.random(0.6, 0.97),
+        y: () => bounds().y + wrap.offsetHeight * gsap.utils.random(0.2, 0.9),
+        duration: 2.6,
+        ease: 'sine.inOut',
+        repeat: -1,
+        yoyo: true,
+        repeatRefresh: true,
+      })
+    }
+    const handOff = () => {
+      idleTween?.kill()
+      if (cursorEl) gsap.to(cursorEl, { opacity: 0, duration: 0.4 })
+    }
+    window.addEventListener('pointermove', handOff, { once: true })
+
+    // Boot timeline - plays automatically on mount (~3s total)
     bootTlRef.current = gsap.timeline({
       defaults: { ease: 'power2.out', immediateRender: true },
     })
+      // Name grows small->full and condenses wide->tight, weight 300->600
+      .fromTo('.hero-name',
+        { letterSpacing: '0.32em', opacity: 0, scale: 0.86, fontWeight: 300 },
+        { letterSpacing: '-0.01em', opacity: 1, scale: 1, fontWeight: 600, duration: 1.5, ease: 'expo.out' }, 0)
       // Boot lines appear
       .to('.boot-line', { opacity: 1, y: 0, stagger: 0.09, duration: 0.5, ease: 'power2.out' }, 0)
       // Boot cursor blinks
@@ -178,19 +224,40 @@ export default function Home() {
       .to('.machine-rings circle', { opacity: 0.8, stagger: 0.08, duration: 0.35, repeat: 1, yoyo: true, ease: 'power1.inOut' }, 0.55)
       // Lid opens to reveal prompt
       .to('.machine-lid', { opacity: 1, scaleY: 1, duration: 0.65, ease: 'power2.inOut' }, 0.85)
-      // Figma select outline animates to wrap the name
-      .to(selectEl, {
-        attr: { inset: '-8px -12px' },
-        duration: 0.5,
-        ease: 'power2.out',
-      }, 0.85)
-      // Scroll hint appears with portal
-      .to('.scroll-hint', { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0.85)
       // Typing animation on the last prompt line
       .to('.typed-text', { text: 'open /mind', duration: 0.9, ease: 'none' }, 1.05)
-      // Prompt cursor blinks (handled by CSS)
+      // Scroll hint arrives as the name settles
+      .to('.scroll-hint', { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 2.4)
+      // Dimension + selection labels land once the box is drawn
+      .to('.hero-dim', { opacity: 1, duration: 0.3, ease: 'power1.out' }, 2.6)
+      .to('.hero-select-label', { opacity: 1, duration: 0.3, ease: 'power1.out' }, 2.6)
+      .add(startIdle, 2.9)
 
-    return () => bootTlRef.current?.kill()
+    // Cursor glides to the name's corner, then drags the selection around it
+    if (cursorEl && wrap) {
+      bootTlRef.current
+        .to(cursorEl, {
+          opacity: 1,
+          x: () => bounds().x - 18,
+          y: () => bounds().y - 3,
+          duration: 0.8,
+          ease: 'power3.inOut',
+        }, 1.05)
+        .to(cursorEl, {
+          x: () => bounds().x + wrap.offsetWidth + 18,
+          y: () => bounds().y + wrap.offsetHeight + 14,
+          duration: 0.9,
+          ease: 'power2.inOut',
+        }, 1.85)
+        .fromTo(selectEl, { scaleX: 0, scaleY: 0, transformOrigin: '0 0' },
+          { scaleX: 1, scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 1.85)
+    }
+
+    return () => {
+      bootTlRef.current?.kill()
+      idleTween?.kill()
+      window.removeEventListener('pointermove', handOff)
+    }
   }, [])
 
   // One master timeline for the whole story, scrubbed by one ScrollTrigger.
@@ -579,13 +646,13 @@ export default function Home() {
                     </span>
                     <span className="hero-select-label" aria-hidden="true">just a developer</span>
                     <h1 className="hero-name" data-cursor="you">Devendra</h1>
-                    <span className="hero-cursor" aria-hidden="true">
-                      <svg viewBox="0 0 22 24"><path d="M2 2 L2 20 L7 15.5 L10.5 22.5 L13.5 21 L10 14 L17 14 Z" fill="#e8c978" stroke="#17120f" strokeWidth="1.5" strokeLinejoin="round" /></svg>
-                      <b>you</b>
-                    </span>
                     <em className="hero-dim" aria-hidden="true">1440 × 900</em>
                     <span className="typed-text" aria-hidden="true"></span>
                   </div>
+                  <span className="hero-cursor" aria-hidden="true">
+                    <svg viewBox="0 0 22 24"><path d="M2 2 L2 20 L7 15.5 L10.5 22.5 L13.5 21 L10 14 L17 14 Z" fill="#e8c978" stroke="#17120f" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+                    <b>you</b>
+                  </span>
                 </div>
 
                 <div className="hero-words" aria-hidden="true">

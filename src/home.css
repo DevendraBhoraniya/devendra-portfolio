@@ -453,7 +453,7 @@
 
 .hero-name {
   font-family: var(--font-display);
-  font-weight: 300;
+  font-weight: 600;
   font-size: clamp(44px, min(11.2vw, 19.5vh), 200px);
   line-height: 0.9;
   letter-spacing: 0.012em;
@@ -527,12 +527,13 @@
 
 .hero-cursor {
   position: absolute;
-  right: 2%;
-  bottom: 2%;
+  top: 0;
+  left: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: 6px;
-  transform: translate(30%, 40%);
+  pointer-events: none;
 }
 
 .hero-cursor svg {
