@@ -843,9 +843,10 @@
 }
 
 .hello-squiggle {
-  width: min(720px, 68%);
+  /* Spans the whole word, sitting clear below the baseline. */
+  width: min(1040px, 88%);
   height: auto;
-  margin-top: clamp(10px, 1.6vh, 18px);
+  margin-top: clamp(16px, 3vh, 28px);
   margin-left: auto;
   margin-right: auto;
   color: var(--accent);
@@ -1328,12 +1329,13 @@
   position: relative;
   z-index: 1;
   min-width: 0;
-  /* Contained inside the scene padding: cards travel within the borders
-     and never touch the stage edges. Hard crop at the rail edges — no fade
-     ghosting through transiting cards. */
+  /* Contained, framed travel zone: hairline borders top/bottom, cards
+     crop hard at the frame inside them and rest fully within. */
   margin: 0;
   padding: 18px 0;
   overflow: hidden;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
 }
 
 .work-row {
