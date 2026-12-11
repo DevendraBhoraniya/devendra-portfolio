@@ -1361,7 +1361,7 @@
 .work-rail-panel {
   position: relative;
   flex: 0 0 auto;
-  width: calc(100vw - var(--frame) * 2 - var(--edge) * 2);
+  width: auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
