@@ -775,6 +775,7 @@
   font-size: clamp(30px, 4.5vw, 64px);
   letter-spacing: -0.02em;
   opacity: 0.86;
+  text-shadow: 0.04em 0.06em 0 rgba(6, 5, 4, 0.4);
 }
 
 .hello-name {
@@ -784,7 +785,7 @@
   line-height: 0.82;
   letter-spacing: 0.002em;
   text-transform: uppercase;
-  text-shadow: 0.035em 0.05em 0 rgba(12, 10, 8, 0.3);
+  text-shadow: 0.05em 0.07em 0 rgba(6, 5, 4, 0.5), 0 0.14em 0.4em rgba(6, 5, 4, 0.4);
 }
 
 .hello-dot {
@@ -1077,11 +1078,6 @@
   overflow: visible;
   pointer-events: none;
   transform: rotate(-2deg);
-}
-
-.belief-strike path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
 }
 
 .belief-row {

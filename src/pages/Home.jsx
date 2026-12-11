@@ -361,8 +361,9 @@ export default function Home() {
         { opacity: 1, yPercent: 0, stagger: 0.012, duration: 0.35, ease: 'power3.out' }, START[3] + HANDOFF)
       reveal('.belief-mega .char', { scale: 0.7, opacity: 0 },
         { scale: 1, opacity: 1, stagger: 0.05, duration: 0.4, ease: 'back.out(1.6)' }, START[3] + HANDOFF + 1.8)
-      reveal('.belief-strike path', { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 0.3, ease: 'none' }, START[3] + HANDOFF + 2.6)
+      // Clip-rect wipe: the underline draws left-to-right under the word.
+      tl.fromTo('.strike-clip', { attr: { width: 0 } },
+        { attr: { width: 400 }, duration: 0.9, ease: 'power2.inOut' }, START[3] + HANDOFF + 2.6)
       reveal('.belief-row > div', { opacity: 0, y: 30 },
         { opacity: 1, y: 0, stagger: 0.12, duration: 0.3, ease: 'none' }, START[3] + HANDOFF + 3.4)
       tl.to('.beliefs-scene', { scale: 1.03, duration: 4.4, ease: 'power1.inOut' }, START[3] + HANDOFF + 3.2)
@@ -692,7 +693,10 @@ export default function Home() {
                 <p className="belief-mega" aria-hidden="true">
                   <SplitText amp text="No filler." />
                   <svg className="belief-strike" viewBox="0 0 400 24" preserveAspectRatio="none">
-                    <path d="M4 15 C 60 6, 120 8, 176 13 S 292 18, 396 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" pathLength="1" vectorEffect="non-scaling-stroke" />
+                    <clipPath id="beliefStrikeClip">
+                      <rect className="strike-clip" x="0" y="0" width="0" height="24" />
+                    </clipPath>
+                    <path clipPath="url(#beliefStrikeClip)" d="M4 15 C 60 6, 120 8, 176 13 S 292 18, 396 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                   </svg>
                 </p>
                 <div className="belief-row">
