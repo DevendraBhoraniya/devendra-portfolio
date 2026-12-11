@@ -942,29 +942,30 @@
 
 .craft-head {
   display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: clamp(8px, 1.6vw, 22px);
-  margin: clamp(6px, 1.4vh, 14px) 0 clamp(18px, 3.2vh, 34px);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+  margin: clamp(6px, 1.4vh, 14px) 0 0;
 }
 
 .craft-small {
-  padding-bottom: 1.2vw;
+  margin-bottom: clamp(10px, 2vh, 20px);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(22px, 3.2vw, 48px);
+  font-size: clamp(18px, 2vw, 26px);
   line-height: 1;
   opacity: 0.85;
 }
 
 .craft-word {
-  font-size: clamp(56px, 12.4vw, 182px);
+  font-size: clamp(64px, 15vw, 240px);
   /* The timeline fattens the keyword through --wg (Anton is not variable,
      so a horizontal stretch reads as added weight). The variable must have
      a declared start value or GSAP tweens it from 0 and crushes the word. */
   --wg: 1;
   transform: scaleX(var(--wg, 1));
-  transform-origin: left center;
+  transform-origin: center center;
   will-change: transform;
 }
 
@@ -972,16 +973,31 @@
   color: var(--accent);
 }
 
-.craft-body {
-  display: grid;
-  grid-template-columns: minmax(210px, 0.75fr) 1.5fr;
-  gap: clamp(32px, 5vw, 88px);
-  align-items: center;
+/* Kit anchored bottom-right, clear of the word. */
+.craft-kit {
+  position: absolute;
+  right: 5%;
+  bottom: 12%;
+  width: min(320px, 72vw);
 }
 
-.craft-kit {
-  width: min(100%, 310px);
-  margin-inline: auto;
+.craft-scene .scene-caption {
+  max-width: 46ch;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .craft-kit {
+    right: 4%;
+    bottom: 8%;
+    width: min(260px, 68vw);
+  }
+
+  .craft-word {
+    font-size: clamp(52px, 16vw, 90px);
+  }
 }
 
 .kit-card {
@@ -1049,43 +1065,6 @@
   height: 22px;
 }
 
-.craft-list {
-  display: grid;
-}
-
-.craft-item {
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: 12px;
-  padding: clamp(14px, 2.2vh, 22px) 0;
-  border-top: 1px solid var(--hair);
-}
-
-.craft-item:last-child {
-  border-bottom: 1px solid var(--hair);
-}
-
-.craft-index {
-  padding-top: 3px;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  opacity: 0.5;
-}
-
-.craft-item h3 {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.craft-item p {
-  margin-top: 3px;
-  max-width: 48ch;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
-}
 
 /* ---------- Beliefs scene ---------- */
 .beliefs-scene {

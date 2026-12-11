@@ -30,7 +30,7 @@ const pinQuery = '(min-width: 901px) and (prefers-reduced-motion: no-preference)
 const BEATS = [
   ['hero', 3.7],
   ['hello', 3.7],
-  ['craft', 3.5],
+  ['craft', 4.1],
   ['beliefs', 11.5],
   ['work', 5.0],
   ['lab', 3.0],
@@ -299,7 +299,7 @@ export default function Home() {
   }, [])
 
   // One master timeline for the whole story, scrubbed by one ScrollTrigger.
-  // Scene i owns [START[i], START[i] + length) of a 40.4s story, so adding or
+  // Scene i owns [START[i], START[i] + length) of a 41s story, so adding or
   // resizing a scene only moves the beats after it. Each scene registers its
   // own segment (see src/scenes/*); this shell owns labels, handoffs, colour.
   useEffect(() => {
