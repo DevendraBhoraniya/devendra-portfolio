@@ -913,6 +913,10 @@ export default function Home() {
                     <div className="work-row">
                       {projects.map((project, index) => (
                         <Link key={project.slug} className="work-tile" to={`/work/${project.slug}`}>
+                          <div className="work-tile-meta">
+                            <span>0{index + 1} · {project.type}</span>
+                            <span>{project.scope}</span>
+                          </div>
                           <div className={`work-tile-cover work-tile-cover--${project.slug}`}>
                             <div className="tile-window">
                               <div className="tile-bar">
@@ -950,10 +954,6 @@ export default function Home() {
                               </div>
                             </div>
                             <StatusBadge status={project.status} />
-                          </div>
-                          <div className="work-tile-meta">
-                            <span>0{index + 1} · {project.type}</span>
-                            <span>{project.scope}</span>
                           </div>
                           <h3>{project.title}</h3>
                           <p>{project.summary}</p>
