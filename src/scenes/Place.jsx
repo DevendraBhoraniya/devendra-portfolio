@@ -1,5 +1,3 @@
-import gsap from 'gsap'
-
 export default function PlaceScene({ sp }) {
   return (
     <section {...sp(6)} aria-label="Where I am">
@@ -74,24 +72,37 @@ export default function PlaceScene({ sp }) {
   )
 }
 
-// Place segment: the car (mirror-flipped, nose pointing right) drives on
-// its own 7s loop, not scroll-scrubbed — it is always moving while the
-// scene is on screen. The CSS mirror flips the wheel spin on screen, so a
-// counter-clockwise GSAP rotation reads as clockwise — correct for
-// rightward travel. Words/caption remain scrubbed with scroll.
-export function registerPlace({ tl, reveal, START, BEATS, sceneEls }) {
+// Place segment, all scroll-scrubbed: the landmark outlines draw
+// themselves in (dash-offset) as the scene enters, the road line sweeps
+// out from the left, and the car (mirror-flipped, nose right) drives
+// left-to-right with spinning wheels. The CSS mirror flips the wheel spin
+// on screen, so a counter-clockwise rotation reads as clockwise — correct
+// for rightward travel. Drawing finishes before the settle rest
+// (START+HANDOFF+0.12), and the car is mid-frame there.
+export function registerPlace({ tl, reveal, pick, START, BEATS, sceneEls }) {
   // Words + caption finish before the settle rest (START+HANDOFF+0.12), so a
   // visitor who stops scrolling sees the complete scene, car mid-crossing.
   reveal('.place-word', { opacity: 0, xPercent: 70 },
     { opacity: 1, xPercent: 0, stagger: 0.04, duration: 0.5, ease: 'power3.out' }, START[6])
-  // Independent loop (not added to the scrubbed timeline): same 7s duration
-  // on car + wheels keeps the spin in sync with the crossing.
-  gsap.fromTo('.place-vehicle', { x: () => -window.innerWidth * 0.36 },
-    { x: () => window.innerWidth * 1.02, duration: 7, ease: 'none', repeat: -1 })
-  gsap.fromTo('.place-wheel-rear', { rotation: 0, svgOrigin: '68.291 163.868' },
-    { rotation: -1080, svgOrigin: '68.291 163.868', duration: 7, ease: 'none', repeat: -1 })
-  gsap.fromTo('.place-wheel-front', { rotation: 0, svgOrigin: '430.586 163.868' },
-    { rotation: -1080, svgOrigin: '430.586 163.868', duration: 7, ease: 'none', repeat: -1 })
+  // Draw-on: dash every landmark stroke by its own length, then scrub the
+  // offset to zero in sequence as the scene enters.
+  const drawn = pick('.place-art path, .place-art circle')
+  drawn.forEach(el => {
+    const len = el.getTotalLength?.()
+    if (len) el.style.strokeDasharray = len
+  })
+  tl.fromTo(drawn,
+    { strokeDashoffset: (_i, el) => el.getTotalLength() },
+    { strokeDashoffset: 0, duration: 0.35, ease: 'none', stagger: 0.02 },
+    START[6] + 0.05)
+    .fromTo('.place-road', { scaleX: 0, transformOrigin: '0% 50%' },
+      { scaleX: 1, transformOrigin: '0% 50%', duration: 0.6, ease: 'none' }, START[6] + 0.05)
+  tl.fromTo('.place-vehicle', { x: () => -window.innerWidth * 0.36 },
+    { x: () => window.innerWidth * 1.02, duration: 2.3, ease: 'none' }, START[6] + 0.15)
+    .fromTo('.place-wheel-rear', { rotation: 0, svgOrigin: '68.291 163.868' },
+      { rotation: -1080, svgOrigin: '68.291 163.868', duration: 2.3, ease: 'none' }, START[6] + 0.15)
+    .fromTo('.place-wheel-front', { rotation: 0, svgOrigin: '430.586 163.868' },
+      { rotation: -1080, svgOrigin: '430.586 163.868', duration: 2.3, ease: 'none' }, START[6] + 0.15)
   reveal('.place-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[6] + 0.35)
   tl.fromTo('.place-art', { xPercent: 1.5 }, { xPercent: -1.5, duration: BEATS[6][1], ease: 'none' }, START[6])
   tl.to('.place-word', { xPercent: -70, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: 'power2.in' }, START[7] - 0.95)

@@ -2423,27 +2423,7 @@
   margin-right: 0.24em;
 }
 
-/* Stacked fallback (mobile): no GSAP loop there, so the same 7s drive runs
-   as CSS. Scoped to no-preference so reduced-motion stays parked. */
-@keyframes place-drive {
-  from { transform: translateX(-45vw); }
-  to { transform: translateX(112vw); }
-}
-
-@keyframes place-spin {
-  to { transform: rotate(-1080deg); }
-}
-
-@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .home:not(.home--pinned) .place-vehicle {
-    animation: place-drive 7s linear infinite;
-  }
-
-  .home:not(.home--pinned) .place-wheel {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: place-spin 7s linear infinite;
-  }
-}
+/* Stacked fallback (mobile): no master timeline there, so the car is
+   parked on the road and the landmarks render fully drawn. */
 
 
