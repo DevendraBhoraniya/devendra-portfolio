@@ -2322,7 +2322,7 @@
 
 /* ---------- Place scene (short full-bleed beat) ---------- */
 .place-scene {
-  justify-content: center;
+  justify-content: flex-start;
   overflow: hidden;
 }
 
@@ -2333,72 +2333,77 @@
   pointer-events: none;
 }
 
-.place-hills-back,
-.place-hills-front {
+/* Full-bleed far layer: sky gradient + sun + silhouettes, bottom-anchored
+   (slice) so it fills the stage at any aspect. 4% wider than the stage so
+   the ±1.5% parallax never exposes an edge. */
+.place-bg-far {
   position: absolute;
-  left: -10%;
-  right: -10%;
+  left: -2%;
+  top: 0;
+  width: 104%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Near bank/road band. Its top edge lands ~10% above the stage bottom. */
+.place-ground {
+  position: absolute;
+  left: -5%;
   bottom: 0;
-  width: 120%;
-  height: 46%;
-}
-
-.place-sun {
-  position: absolute;
-  top: 8%;
-  right: 12%;
-  width: 130px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(232, 201, 120, 0.4), rgba(232, 201, 120, 0) 70%);
+  width: 110%;
+  height: 16%;
   pointer-events: none;
-}
-
-/* Ahmedabad skyline silhouette band behind the hills. */
-.place-skyline {
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  bottom: 10%;
-  width: 120%;
-  height: 52%;
-  pointer-events: none;
-}
-
-.place-hills-back {
-  bottom: 8%;
-  height: 34%;
-  opacity: 0.55;
 }
 
 .place-vehicle {
   position: absolute;
-  bottom: 12%;
+  bottom: 9%;
   left: 0;
-  width: clamp(170px, 19vw, 280px);
+  width: clamp(230px, 26vw, 390px);
   z-index: 1;
   /* Crosses via the master timeline, scrubbed with scroll. */
   pointer-events: none;
 }
 
-.place-wheel {
-  transform-box: fill-box;
-  transform-origin: center;
-}
+/* Wheel spin: GSAP rotation with per-wheel svgOrigin (see registerPlace).
+   No CSS transform-origin here — it double-applies with GSAP's matrix and
+   throws the wheels out of their arches. */
 
+/* Giant condensed place-name type, like the reference's based scene:
+   fills the upper frame instead of sitting in a corner. */
 .place-line {
   position: relative;
   z-index: 2;
-  max-width: 22ch;
-  font-family: var(--font-display);
-  font-size: clamp(30px, 4.6vw, 68px);
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  margin-top: clamp(20px, 5vh, 56px);
+  max-width: 17ch;
+  font-family: var(--font-mega);
+  font-size: clamp(40px, 6.8vw, 96px);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.place-city {
+  color: var(--accent);
+}
+
+/* The sky layer is opaque and stacked at z-index 0; static in-flow text
+   would paint underneath it (only visible on the stacked fallback, where
+   no GSAP transform lifts the caption above the sky). */
+.place-scene .scene-kicker,
+.place-scene .scene-caption {
+  position: relative;
+  z-index: 2;
+}
+
+.place-scene .scene-caption {
+  margin-top: 20px;
+  max-width: 44ch;
 }
 
 .place-word {
   display: inline-block;
-  margin-right: 0.28em;
+  margin-right: 0.24em;
 }
 
 
