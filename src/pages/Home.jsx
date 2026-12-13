@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { TextPlugin } from 'gsap/TextPlugin'
 import Header from '../components/Header'
 import Cursor from '../components/Cursor'
-import Dust from '../components/Dust'
 import { getLenis } from '../lib/lenis'
 import usePageMeta from '../hooks/usePageMeta'
 import { slides, SLIDE_COUNT } from '../constants'
@@ -527,7 +526,6 @@ export default function Home() {
       <div className="home-scroll" ref={scrollRef} style={pinned ? { height: `${STORY * SCENE_VH}vh` } : undefined}>
         <div className={`stage stage--${slides[active].id}`}>
           <Header variant="stage" />
-          <div className="stars" aria-hidden="true" />
           <div className="machine-fx" aria-hidden="true">
             <span className="fx-scan" />
             <span className="fx-grid" />
@@ -540,7 +538,6 @@ export default function Home() {
           <div className="vignette" aria-hidden="true" />
           <div className="boot-flash" aria-hidden="true" />
           <div className="grain" aria-hidden="true" />
-          {pinned && <Dust />}
 
           {/* Section label lives above the scenes, so it can never sit on top
               of a headline that is sliding in. */}
