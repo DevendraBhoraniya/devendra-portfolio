@@ -3,60 +3,47 @@ export default function PlaceScene({ sp }) {
     <section {...sp(6)} aria-label="Where I am">
       <div className="scene-inner place-scene">
         <div className="place-sky" aria-hidden="true">
-          {/* Full-bleed Ahmedabad: sky gradient, sun, mosque + Atal Bridge
-              silhouettes anchored to the bottom edge at any aspect ratio. */}
-          <svg className="place-bg-far" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
-            <defs>
-              <linearGradient id="place-sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#2a6272" />
-                <stop offset="0.55" stopColor="#1a4653" />
-                <stop offset="1" stopColor="#14343b" />
-              </linearGradient>
-            </defs>
-            <rect width="1440" height="900" fill="url(#place-sky)" />
-            <circle cx="1130" cy="210" r="95" fill="#e8c978" opacity="0.12" />
-            <circle cx="1130" cy="210" r="54" fill="#e8c978" opacity="0.9" />
-            <path d="M0 718 Q260 642 540 700 T1080 692 T1440 712 L1440 900 L0 900 Z" fill="#0d2f38" />
-            <g fill="#071a20">
-              {/* Jama Masjid-style mosque, left */}
-              <rect x="36" y="682" width="360" height="218" />
-              <path d="M128 682 Q216 566 304 682 Z" />
-              <rect x="210" y="610" width="11" height="28" />
-              <circle cx="215" cy="602" r="10" />
-              <path d="M48 682 Q82 618 116 682 Z" />
-              <path d="M316 682 Q350 618 384 682 Z" />
-              <rect x="56" y="504" width="28" height="396" />
-              <polygon points="46,504 94,504 70,446" />
-              <rect x="42" y="572" width="56" height="15" />
-              <circle cx="70" cy="440" r="9" />
-              <rect x="348" y="504" width="28" height="396" />
-              <polygon points="338,504 386,504 362,446" />
-              <rect x="334" y="572" width="56" height="15" />
-              <circle cx="362" cy="440" r="9" />
-              {/* Atal Bridge: long deck, single mast, fan cables */}
-              <rect x="540" y="740" width="900" height="18" />
-              <rect x="1002" y="470" width="30" height="288" />
-              <rect x="986" y="456" width="62" height="16" />
+          {/* Minimal full-width strip: line bridge, a few trees, road line.
+              Everything is a thin line or flat silhouette — no filled shapes. */}
+          <svg className="place-art" viewBox="0 0 1440 360" preserveAspectRatio="none">
+            {/* Bridge cables fanning from two pylons to the deck */}
+            <path d="M350 120 L40 252 M350 120 L150 252 M350 120 L240 252 M350 120 L460 252 M350 120 L570 252 M350 120 L680 252 M1090 120 L760 252 M1090 120 L880 252 M1090 120 L980 252 M1090 120 L1200 252 M1090 120 L1310 252 M1090 120 L1400 252" stroke="rgba(238,243,236,0.45)" strokeWidth="2" fill="none" />
+            {/* Pylons, caps, deck, piers down to the road */}
+            <path d="M350 112 V252 M1090 112 V252" stroke="rgba(238,243,236,0.8)" strokeWidth="5" />
+            <path d="M328 112 H372 M1068 112 H1112" stroke="rgba(238,243,236,0.8)" strokeWidth="4" />
+            <path d="M0 252 H1440" stroke="rgba(238,243,236,0.75)" strokeWidth="3" />
+            <path d="M0 262 H1440" stroke="rgba(238,243,236,0.3)" strokeWidth="2" />
+            <path d="M350 252 V330 M1090 252 V330" stroke="rgba(238,243,236,0.4)" strokeWidth="5" />
+            {/* Road: one full-width line, dashes just below it */}
+            <path d="M0 330 H1440" stroke="rgba(232,201,120,0.7)" strokeWidth="3" />
+            <g fill="rgba(238,243,236,0.35)">
+              <rect x="100" y="342" width="70" height="6" rx="3" />
+              <rect x="350" y="342" width="70" height="6" rx="3" />
+              <rect x="600" y="342" width="70" height="6" rx="3" />
+              <rect x="850" y="342" width="70" height="6" rx="3" />
+              <rect x="1100" y="342" width="70" height="6" rx="3" />
+              <rect x="1330" y="342" width="70" height="6" rx="3" />
             </g>
-            <path d="M1017 494 L574 738 M1017 522 L694 738 M1017 550 L814 738 M1017 578 L934 738 M1027 494 L1432 738 M1027 522 L1324 738 M1027 550 L1206 738 M1027 578 L1110 738" stroke="#071a20" strokeWidth="6" fill="none" strokeLinecap="round" />
-            {/* Palm framing the right edge */}
-            <path d="M1408 900 C1400 780 1376 680 1340 600" stroke="#071a20" strokeWidth="16" fill="none" strokeLinecap="round" />
-            <path d="M1340 600 Q1240 540 1150 565 M1340 600 Q1270 505 1180 495 M1340 600 Q1320 500 1240 460 M1340 600 Q1365 495 1310 440 M1340 600 Q1405 510 1385 445 M1340 600 Q1440 530 1465 490 M1340 600 Q1420 575 1470 570" stroke="#071a20" strokeWidth="9" fill="none" strokeLinecap="round" />
-          </svg>
-          {/* Near bank + road the car drives on; top edge sits ~10% above
-              the stage bottom, where the wheels land. */}
-          <svg className="place-ground" viewBox="0 0 1200 160" preserveAspectRatio="none">
-            <path d="M0 64 Q150 40 300 58 T600 54 T900 60 T1200 52 L1200 160 L0 160 Z" fill="#041114" />
-            <path d="M0 70 Q150 46 300 64 T600 60 T900 66 T1200 58" stroke="rgba(232,201,120,0.4)" strokeWidth="3" fill="none" />
-            <g fill="rgba(238,243,236,0.3)">
-              <rect x="70" y="92" width="92" height="9" rx="4.5" />
-              <rect x="330" y="92" width="92" height="9" rx="4.5" />
-              <rect x="590" y="92" width="92" height="9" rx="4.5" />
-              <rect x="850" y="92" width="92" height="9" rx="4.5" />
-              <rect x="1070" y="92" width="92" height="9" rx="4.5" />
+            {/* Trees rooted on the road line, in front of the bridge */}
+            <g stroke="#08222a" fill="none" strokeLinecap="round">
+              <path d="M190 330 C185 280 200 240 225 205" strokeWidth="6" />
+              <path d="M225 205 Q180 175 140 190 M225 205 Q210 165 175 150 M225 205 Q235 160 270 145 M225 205 Q265 180 300 195" strokeWidth="4.5" />
+              <path d="M1240 330 C1245 280 1230 240 1205 205" strokeWidth="6" />
+              <path d="M1205 205 Q1250 175 1290 190 M1205 205 Q1220 165 1255 150 M1205 205 Q1195 160 1160 145 M1205 205 Q1165 180 1130 195" strokeWidth="4.5" />
+              <path d="M720 330 V284 M720 300 L696 276 M720 296 L744 274" strokeWidth="6" />
+            </g>
+            <g fill="#08222a">
+              <circle cx="720" cy="252" r="30" />
+              <circle cx="692" cy="266" r="22" />
+              <circle cx="748" cy="266" r="22" />
+              <circle cx="720" cy="236" r="24" />
+              <path d="M452 330 Q466 310 480 330 Z" />
+              <path d="M944 330 Q958 310 972 330 Z" />
             </g>
           </svg>
-          <svg className="place-vehicle" viewBox="0 0 512 220" aria-hidden="true">
+          <div className="place-vehicle">
+          <svg className="place-car" viewBox="0 0 512 220" aria-hidden="true">
+
             <g className="place-wheel place-wheel-rear">
               <circle cx="68.291" cy="163.868" r="48.827" fill="#17120f" />
               <circle cx="68.291" cy="163.868" r="28.733" fill="#f4efe7" />
@@ -71,6 +58,7 @@ export default function PlaceScene({ sp }) {
             <path fill="#bfe3f2" d="M231.812,15.565c-17.293,0-30.856,3.632-41.324,24.753c-11.313,22.827-5.104,23.278,7.799,23.396 c13.462,0.124,63.652,0.48,76.971,0c10.865-0.391,16.615-2.035,16.954-15.937c0.339-13.902,0.127-17.89,0-22.986 c-0.214-8.575-5.809-9.227-20.006-9.227C256.959,15.565,231.812,15.565,231.812,15.565z" />
             <path fill="#bfe3f2" d="M303.71,28.142c-0.116,7.12-0.308,19.975,0.37,23.705c0.678,3.73,0.339,11.529,12.207,11.868 c11.868,0.339,69.511,0.339,74.258,0c4.747-0.339,12.278-6.757,6.782-16.615c-9.256-16.599-24.628-31.534-85.787-31.534 C305.547,15.565,303.826,21.032,303.71,28.142z" />
           </svg>
+          </div>
         </div>
         <p className="scene-kicker">
           <span className="scene-chapter">07</span>
@@ -87,23 +75,24 @@ export default function PlaceScene({ sp }) {
   )
 }
 
-// Place segment: the car is already crossing when the scene rests
-// (START+HANDOFF+0.12), so it is mid-frame and clearly visible there — not
-// still waiting off-screen. Wheels spin clockwise, matching rightward travel.
+// Place segment: the car (mirror-flipped, nose pointing left) is already
+// crossing right-to-left when the scene rests (START+HANDOFF+0.12), so it
+// is mid-frame there. The CSS mirror flips the wheel spin on screen, so a
+// clockwise GSAP rotation reads as counter-clockwise — correct for leftward
+// travel.
 export function registerPlace({ tl, reveal, START, BEATS, sceneEls }) {
   // Words + caption finish before the settle rest (START+HANDOFF+0.12), so a
   // visitor who stops scrolling sees the complete scene, car mid-crossing.
   reveal('.place-word', { opacity: 0, xPercent: 70 },
     { opacity: 1, xPercent: 0, stagger: 0.04, duration: 0.5, ease: 'power3.out' }, START[6])
-  tl.fromTo('.place-vehicle', { x: () => -window.innerWidth * 0.38 },
-    { x: () => window.innerWidth * 1.08, duration: 2.3, ease: 'none' }, START[6] + 0.15)
+  tl.fromTo('.place-vehicle', { x: () => window.innerWidth * 1.02 },
+    { x: () => -window.innerWidth * 0.36, duration: 2.3, ease: 'none' }, START[6] + 0.15)
     .fromTo('.place-wheel-rear', { rotation: 0, svgOrigin: '68.291 163.868' },
       { rotation: 1080, svgOrigin: '68.291 163.868', duration: 2.3, ease: 'none' }, START[6] + 0.15)
     .fromTo('.place-wheel-front', { rotation: 0, svgOrigin: '430.586 163.868' },
       { rotation: 1080, svgOrigin: '430.586 163.868', duration: 2.3, ease: 'none' }, START[6] + 0.15)
   reveal('.place-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[6] + 0.35)
-  tl.fromTo('.place-bg-far', { xPercent: -1.5 }, { xPercent: 1.5, duration: BEATS[6][1], ease: 'none' }, START[6])
-  tl.fromTo('.place-ground', { xPercent: 2 }, { xPercent: -2, duration: BEATS[6][1], ease: 'none' }, START[6])
+  tl.fromTo('.place-art', { xPercent: 1.5 }, { xPercent: -1.5, duration: BEATS[6][1], ease: 'none' }, START[6])
   tl.to('.place-word', { xPercent: -70, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: 'power2.in' }, START[7] - 0.95)
     .to('.place-caption', { autoAlpha: 0, duration: 0.3, ease: 'none' }, START[7] - 0.6)
     .set(sceneEls[6], { autoAlpha: 0 }, START[7])
