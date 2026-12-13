@@ -6,7 +6,7 @@ export default function PlaceScene({ sp }) {
           {/* Ahmedabad skyline in outline: Jama Masjid, a chhatri, the Sidi
               Saiyyed Jali window, a stepwell profile, Teen Darwaza — all
               rooted on the road line. Icons drawn here, no copied assets. */}
-          <svg className="place-art" viewBox="0 0 1440 360" preserveAspectRatio="none">
+          <svg className="place-art" viewBox="0 0 1440 360" preserveAspectRatio="xMaxYMax meet">
             <g stroke="rgba(238,243,236,0.6)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round">
               {/* Jama Masjid: minarets, central + side domes, doorway */}
               <path d="M114 330 V172 M138 172 V330 M104 208 H148 M106 172 L126 138 L146 172 M126 138 V124" />
@@ -34,9 +34,10 @@ export default function PlaceScene({ sp }) {
               {/* Jali inner frame + lattice diagonals */}
               <path d="M589 330 V196 Q589 164 621 164 H699 Q731 164 731 196 V330 M589 262 H731 M589 330 L731 262 M731 330 L589 262" />
             </g>
-            {/* Road line every landmark stands on */}
-            <path d="M0 330 H1440" stroke="rgba(232,201,120,0.65)" strokeWidth="2.5" />
           </svg>
+          {/* Road line: separate full-width element (the meet-scaled SVG
+              above keeps landmarks undistorted but cannot stretch). */}
+          <span className="place-road" />
           <div className="place-vehicle">
           <svg className="place-car" viewBox="0 0 512 220" aria-hidden="true">
 

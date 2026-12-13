@@ -2333,18 +2333,29 @@
   pointer-events: none;
 }
 
-/* Minimal bottom strip: Ahmedabad landmark outlines rooted on the road
-   line, all one line style. Stretched full-width
-   (preserveAspectRatio="none" in the SVG) so the road always runs edge to
-   edge; 4% wider so the ±1.5% parallax never exposes an edge. The strip
-   top stays at 64% of the stage so the text block above it can never reach
-   the landmark tops; the road line inside lands ~14% above the bottom. */
+/* Ahmedabad landmark outlines, bottom-anchored and true-proportioned
+   (xMaxYMax meet in the SVG): never stretched, and hugging the right side
+   so the frame's right half is not empty. On height-limited screens the
+   artwork scales with this box's height (30% of stage); finial tops then
+   sit at ~68% of stage height, below where the capped text block ends. */
 .place-art {
   position: absolute;
   left: -2%;
   bottom: 12%;
   width: 104%;
-  height: 24%;
+  height: 30%;
+  pointer-events: none;
+}
+
+/* Road line: full-width CSS rule at the landmarks' base (the SVG is
+   bottom-anchored to the same 12% line at every aspect ratio). */
+.place-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12%;
+  height: 2px;
+  background: rgba(232, 201, 120, 0.65);
   pointer-events: none;
 }
 
@@ -2359,12 +2370,12 @@
 
 .place-vehicle {
   position: absolute;
-  bottom: 14%;
+  bottom: 11.7%;
   left: 0;
   width: clamp(140px, 15vw, 210px);
   z-index: 1;
   /* Crosses via the master timeline, scrubbed with scroll. Wheel bottoms
-     land on the road line (~14% above the stage bottom). */
+     land on the road line (12% above the stage bottom). */
   pointer-events: none;
 }
 
@@ -2372,8 +2383,8 @@
    No CSS transform-origin here — it double-applies with GSAP's matrix and
    throws the wheels out of their arches. */
 
-/* Condensed place-name type, upper-left; the bridge/road strip owns the
-   bottom third. */
+/* Condensed place-name type, upper-left; the landmark skyline owns the
+   bottom. */
 .place-line {
   position: relative;
   z-index: 2;
@@ -2381,8 +2392,8 @@
   max-width: 16ch;
   font-family: var(--font-mega);
   /* vh in the middle term: on short viewports the type shrinks with the
-     height so the 4-line block always ends above the bridge strip (64%). */
-  font-size: clamp(30px, min(5.2vw, 7vh), 72px);
+     height so the 4-line block always ends above the landmark finials. */
+  font-size: clamp(30px, min(6.8vw, 8vh), 96px);
   line-height: 1.02;
   letter-spacing: 0.01em;
   text-transform: uppercase;
