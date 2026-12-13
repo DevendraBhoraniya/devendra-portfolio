@@ -3,42 +3,21 @@ export default function PlaceScene({ sp }) {
     <section {...sp(6)} aria-label="Where I am">
       <div className="scene-inner place-scene">
         <div className="place-sky" aria-hidden="true">
-          {/* Minimal full-width strip: line bridge, a few trees, road line.
-              Everything is a thin line or flat silhouette — no filled shapes. */}
+          {/* Minimal full-width strip, one line style throughout: bridge
+              cables/deck, three line-drawn palms, a single road line.
+              Palms sit between the car's rest position and the pylons. */}
           <svg className="place-art" viewBox="0 0 1440 360" preserveAspectRatio="none">
-            {/* Bridge cables fanning from two pylons to the deck */}
-            <path d="M350 120 L40 252 M350 120 L150 252 M350 120 L240 252 M350 120 L460 252 M350 120 L570 252 M350 120 L680 252 M1090 120 L760 252 M1090 120 L880 252 M1090 120 L980 252 M1090 120 L1200 252 M1090 120 L1310 252 M1090 120 L1400 252" stroke="rgba(238,243,236,0.45)" strokeWidth="2" fill="none" />
-            {/* Pylons, caps, deck, piers down to the road */}
-            <path d="M350 112 V252 M1090 112 V252" stroke="rgba(238,243,236,0.8)" strokeWidth="5" />
-            <path d="M328 112 H372 M1068 112 H1112" stroke="rgba(238,243,236,0.8)" strokeWidth="4" />
-            <path d="M0 252 H1440" stroke="rgba(238,243,236,0.75)" strokeWidth="3" />
-            <path d="M0 262 H1440" stroke="rgba(238,243,236,0.3)" strokeWidth="2" />
-            <path d="M350 252 V330 M1090 252 V330" stroke="rgba(238,243,236,0.4)" strokeWidth="5" />
-            {/* Road: one full-width line, dashes just below it */}
-            <path d="M0 330 H1440" stroke="rgba(232,201,120,0.7)" strokeWidth="3" />
-            <g fill="rgba(238,243,236,0.35)">
-              <rect x="100" y="342" width="70" height="6" rx="3" />
-              <rect x="350" y="342" width="70" height="6" rx="3" />
-              <rect x="600" y="342" width="70" height="6" rx="3" />
-              <rect x="850" y="342" width="70" height="6" rx="3" />
-              <rect x="1100" y="342" width="70" height="6" rx="3" />
-              <rect x="1330" y="342" width="70" height="6" rx="3" />
-            </g>
-            {/* Trees rooted on the road line, in front of the bridge */}
-            <g stroke="#08222a" fill="none" strokeLinecap="round">
-              <path d="M190 330 C185 280 200 240 225 205" strokeWidth="6" />
-              <path d="M225 205 Q180 175 140 190 M225 205 Q210 165 175 150 M225 205 Q235 160 270 145 M225 205 Q265 180 300 195" strokeWidth="4.5" />
-              <path d="M1240 330 C1245 280 1230 240 1205 205" strokeWidth="6" />
-              <path d="M1205 205 Q1250 175 1290 190 M1205 205 Q1220 165 1255 150 M1205 205 Q1195 160 1160 145 M1205 205 Q1165 180 1130 195" strokeWidth="4.5" />
-              <path d="M720 330 V284 M720 300 L696 276 M720 296 L744 274" strokeWidth="6" />
-            </g>
-            <g fill="#08222a">
-              <circle cx="720" cy="252" r="30" />
-              <circle cx="692" cy="266" r="22" />
-              <circle cx="748" cy="266" r="22" />
-              <circle cx="720" cy="236" r="24" />
-              <path d="M452 330 Q466 310 480 330 Z" />
-              <path d="M944 330 Q958 310 972 330 Z" />
+            <path d="M350 120 L40 252 M350 120 L150 252 M350 120 L240 252 M350 120 L460 252 M350 120 L570 252 M350 120 L680 252 M1090 120 L760 252 M1090 120 L880 252 M1090 120 L980 252 M1090 120 L1200 252 M1090 120 L1310 252 M1090 120 L1400 252" stroke="rgba(238,243,236,0.5)" strokeWidth="2" fill="none" />
+            <path d="M350 112 V252 M1090 112 V252" stroke="rgba(238,243,236,0.85)" strokeWidth="4" />
+            <path d="M0 252 H1440" stroke="rgba(238,243,236,0.8)" strokeWidth="2.5" />
+            <path d="M0 330 H1440" stroke="rgba(232,201,120,0.65)" strokeWidth="2.5" />
+            <g stroke="rgba(238,243,236,0.55)" fill="none" strokeLinecap="round">
+              <path d="M430 330 C428 270 435 210 445 160" strokeWidth="4" />
+              <path d="M445 160 Q390 122 340 158 M445 160 Q415 108 383 88 M445 160 Q450 105 437 82 M445 160 Q483 110 511 92 M445 160 Q505 126 550 162" strokeWidth="3" />
+              <path d="M720 330 C722 268 728 205 735 150" strokeWidth="4" />
+              <path d="M735 150 Q680 112 630 148 M735 150 Q705 98 673 78 M735 150 Q740 95 727 72 M735 150 Q773 100 801 82 M735 150 Q795 116 840 152" strokeWidth="3" />
+              <path d="M1270 330 C1268 272 1262 208 1255 155" strokeWidth="4" />
+              <path d="M1255 155 Q1310 117 1360 153 M1255 155 Q1285 103 1317 83 M1255 155 Q1250 100 1263 77 M1255 155 Q1217 105 1189 87 M1255 155 Q1195 121 1150 157" strokeWidth="3" />
             </g>
           </svg>
           <div className="place-vehicle">
