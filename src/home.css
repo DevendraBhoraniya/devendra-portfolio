@@ -2343,6 +2343,28 @@
   height: 46%;
 }
 
+.place-sun {
+  position: absolute;
+  top: 8%;
+  right: 12%;
+  width: 130px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 201, 120, 0.4), rgba(232, 201, 120, 0) 70%);
+  pointer-events: none;
+}
+
+/* Ahmedabad skyline silhouette band behind the hills. */
+.place-skyline {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 10%;
+  width: 120%;
+  height: 52%;
+  pointer-events: none;
+}
+
 .place-hills-back {
   bottom: 8%;
   height: 34%;
@@ -2353,7 +2375,7 @@
   position: absolute;
   bottom: 12%;
   left: 0;
-  width: clamp(120px, 14vw, 210px);
+  width: clamp(170px, 19vw, 280px);
   z-index: 1;
   /* Crosses via the master timeline, scrubbed with scroll. */
   pointer-events: none;
