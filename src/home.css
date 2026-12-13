@@ -2336,14 +2336,15 @@
 /* Ahmedabad landmark outlines, bottom-anchored and true-proportioned
    (xMaxYMax meet in the SVG): never stretched, and hugging the right side
    so the frame's right half is not empty. On height-limited screens the
-   artwork scales with this box's height (30% of stage); finial tops then
-   sit at ~68% of stage height, below where the capped text block ends. */
+   artwork scales with this box's height (38% of stage); finial tops then
+   sit at ~62% of stage height, clear of the capped text block (whose
+   widest lines end well left of the right-anchored finials). */
 .place-art {
   position: absolute;
   left: -2%;
   bottom: 12%;
   width: 104%;
-  height: 30%;
+  height: 38%;
   pointer-events: none;
 }
 
@@ -2393,7 +2394,7 @@
   font-family: var(--font-mega);
   /* vh in the middle term: on short viewports the type shrinks with the
      height so the 4-line block always ends above the landmark finials. */
-  font-size: clamp(30px, min(6.8vw, 8vh), 96px);
+  font-size: clamp(30px, min(6.8vw, 7vh), 96px);
   line-height: 1.02;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -2420,6 +2421,29 @@
 .place-word {
   display: inline-block;
   margin-right: 0.24em;
+}
+
+/* Stacked fallback (mobile): no GSAP loop there, so the same 7s drive runs
+   as CSS. Scoped to no-preference so reduced-motion stays parked. */
+@keyframes place-drive {
+  from { transform: translateX(-45vw); }
+  to { transform: translateX(112vw); }
+}
+
+@keyframes place-spin {
+  to { transform: rotate(-1080deg); }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .home:not(.home--pinned) .place-vehicle {
+    animation: place-drive 7s linear infinite;
+  }
+
+  .home:not(.home--pinned) .place-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: place-spin 7s linear infinite;
+  }
 }
 
 
