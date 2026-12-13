@@ -75,22 +75,22 @@ export default function PlaceScene({ sp }) {
   )
 }
 
-// Place segment: the car (mirror-flipped, nose pointing left) is already
-// crossing right-to-left when the scene rests (START+HANDOFF+0.12), so it
+// Place segment: the car (mirror-flipped, nose pointing right) is already
+// crossing left-to-right when the scene rests (START+HANDOFF+0.12), so it
 // is mid-frame there. The CSS mirror flips the wheel spin on screen, so a
-// clockwise GSAP rotation reads as counter-clockwise — correct for leftward
-// travel.
+// counter-clockwise GSAP rotation reads as clockwise — correct for
+// rightward travel.
 export function registerPlace({ tl, reveal, START, BEATS, sceneEls }) {
   // Words + caption finish before the settle rest (START+HANDOFF+0.12), so a
   // visitor who stops scrolling sees the complete scene, car mid-crossing.
   reveal('.place-word', { opacity: 0, xPercent: 70 },
     { opacity: 1, xPercent: 0, stagger: 0.04, duration: 0.5, ease: 'power3.out' }, START[6])
-  tl.fromTo('.place-vehicle', { x: () => window.innerWidth * 1.02 },
-    { x: () => -window.innerWidth * 0.36, duration: 2.3, ease: 'none' }, START[6] + 0.15)
+  tl.fromTo('.place-vehicle', { x: () => -window.innerWidth * 0.36 },
+    { x: () => window.innerWidth * 1.02, duration: 2.3, ease: 'none' }, START[6] + 0.15)
     .fromTo('.place-wheel-rear', { rotation: 0, svgOrigin: '68.291 163.868' },
-      { rotation: 1080, svgOrigin: '68.291 163.868', duration: 2.3, ease: 'none' }, START[6] + 0.15)
+      { rotation: -1080, svgOrigin: '68.291 163.868', duration: 2.3, ease: 'none' }, START[6] + 0.15)
     .fromTo('.place-wheel-front', { rotation: 0, svgOrigin: '430.586 163.868' },
-      { rotation: 1080, svgOrigin: '430.586 163.868', duration: 2.3, ease: 'none' }, START[6] + 0.15)
+      { rotation: -1080, svgOrigin: '430.586 163.868', duration: 2.3, ease: 'none' }, START[6] + 0.15)
   reveal('.place-caption', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'none' }, START[6] + 0.35)
   tl.fromTo('.place-art', { xPercent: 1.5 }, { xPercent: -1.5, duration: BEATS[6][1], ease: 'none' }, START[6])
   tl.to('.place-word', { xPercent: -70, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: 'power2.in' }, START[7] - 0.95)

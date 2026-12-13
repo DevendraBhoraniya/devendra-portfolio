@@ -2347,7 +2347,7 @@
 }
 
 /* Car wrapper is what GSAP moves; the inner SVG is mirror-flipped so the
-   car's nose points left and it drives right-to-left. */
+   car's nose points right and it drives left-to-right. */
 .place-car {
   display: block;
   width: 100%;
