@@ -3,22 +3,39 @@ export default function PlaceScene({ sp }) {
     <section {...sp(6)} aria-label="Where I am">
       <div className="scene-inner place-scene">
         <div className="place-sky" aria-hidden="true">
-          {/* Minimal full-width strip, one line style throughout: bridge
-              cables/deck, three line-drawn palms, a single road line.
-              Palms sit between the car's rest position and the pylons. */}
+          {/* Ahmedabad skyline in outline: Jama Masjid, a chhatri, the Sidi
+              Saiyyed Jali window, a stepwell profile, Teen Darwaza — all
+              rooted on the road line. Icons drawn here, no copied assets. */}
           <svg className="place-art" viewBox="0 0 1440 360" preserveAspectRatio="none">
-            <path d="M350 120 L40 252 M350 120 L150 252 M350 120 L240 252 M350 120 L460 252 M350 120 L570 252 M350 120 L680 252 M1090 120 L760 252 M1090 120 L880 252 M1090 120 L980 252 M1090 120 L1200 252 M1090 120 L1310 252 M1090 120 L1400 252" stroke="rgba(238,243,236,0.5)" strokeWidth="2" fill="none" />
-            <path d="M350 112 V252 M1090 112 V252" stroke="rgba(238,243,236,0.85)" strokeWidth="4" />
-            <path d="M0 252 H1440" stroke="rgba(238,243,236,0.8)" strokeWidth="2.5" />
-            <path d="M0 330 H1440" stroke="rgba(232,201,120,0.65)" strokeWidth="2.5" />
-            <g stroke="rgba(238,243,236,0.55)" fill="none" strokeLinecap="round">
-              <path d="M430 330 C428 270 435 210 445 160" strokeWidth="4" />
-              <path d="M445 160 Q390 122 340 158 M445 160 Q415 108 383 88 M445 160 Q450 105 437 82 M445 160 Q483 110 511 92 M445 160 Q505 126 550 162" strokeWidth="3" />
-              <path d="M720 330 C722 268 728 205 735 150" strokeWidth="4" />
-              <path d="M735 150 Q680 112 630 148 M735 150 Q705 98 673 78 M735 150 Q740 95 727 72 M735 150 Q773 100 801 82 M735 150 Q795 116 840 152" strokeWidth="3" />
-              <path d="M1270 330 C1268 272 1262 208 1255 155" strokeWidth="4" />
-              <path d="M1255 155 Q1310 117 1360 153 M1255 155 Q1285 103 1317 83 M1255 155 Q1250 100 1263 77 M1255 155 Q1217 105 1189 87 M1255 155 Q1195 121 1150 157" strokeWidth="3" />
+            <g stroke="rgba(238,243,236,0.6)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              {/* Jama Masjid: minarets, central + side domes, doorway */}
+              <path d="M114 330 V172 M138 172 V330 M104 208 H148 M106 172 L126 138 L146 172 M126 138 V124" />
+              <circle cx="126" cy="118" r="4" />
+              <path d="M352 330 V172 M376 172 V330 M342 208 H386 M344 172 L364 138 L384 172 M364 138 V124" />
+              <circle cx="364" cy="118" r="4" />
+              <path d="M146 330 V252 H342 V330" />
+              <path d="M196 252 C196 205 218 178 244 172 C270 178 292 205 292 252 M244 172 V152" />
+              <circle cx="244" cy="146" r="5" />
+              <path d="M160 252 C160 230 172 218 184 216 C196 218 208 230 208 252 M280 252 C280 230 292 218 304 216 C316 218 328 230 328 252" />
+              <path d="M232 330 V292 Q244 278 256 292 V330" strokeWidth="2" opacity="0.7" />
+              {/* Chhatri between mosque and jali */}
+              <path d="M455 330 V285 M505 330 V285 M445 285 H515 M445 285 Q480 238 515 285 M480 238 V222" />
+              <circle cx="480" cy="216" r="4" />
+              {/* Sidi Saiyyed Jali: arched lattice window, tree of life */}
+              <path d="M575 330 V190 Q575 150 615 150 H705 Q745 150 745 190 V330" />
+              <path d="M660 330 C658 280 662 250 660 215 M660 250 Q620 230 600 200 M660 240 Q700 218 722 192 M660 215 Q640 185 618 178 M660 200 Q685 178 706 176" />
+              {/* Stepwell profile between jali and Teen Darwaza */}
+              <path d="M800 330 V305 H830 V285 H855 V268 H880 V285 H905 V305 H935 V330" />
+              {/* Teen Darwaza: block, parapet, triple arch */}
+              <path d="M990 330 V195 H1290 V330 M990 212 H1290" />
+              <path d="M1027 330 V268 Q1055 232 1083 268 V330 M1112 330 V268 Q1140 232 1168 268 V330 M1197 330 V268 Q1225 232 1253 268 V330" />
             </g>
+            <g stroke="rgba(238,243,236,0.35)" strokeWidth="2" fill="none" strokeLinecap="round">
+              {/* Jali inner frame + lattice diagonals */}
+              <path d="M589 330 V196 Q589 164 621 164 H699 Q731 164 731 196 V330 M589 262 H731 M589 330 L731 262 M731 330 L589 262" />
+            </g>
+            {/* Road line every landmark stands on */}
+            <path d="M0 330 H1440" stroke="rgba(232,201,120,0.65)" strokeWidth="2.5" />
           </svg>
           <div className="place-vehicle">
           <svg className="place-car" viewBox="0 0 512 220" aria-hidden="true">

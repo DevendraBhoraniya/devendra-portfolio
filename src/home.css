@@ -2333,12 +2333,12 @@
   pointer-events: none;
 }
 
-/* Minimal bottom strip: bridge lines, palms, road line — all one line
-   style. Stretched full-width (preserveAspectRatio="none" in the SVG) so
-   the road and deck always run edge to edge; 4% wider so the ±1.5%
-   parallax never exposes an edge. The strip top stays at 64% of the stage
-   so the text block above it can never reach the bridge lines; the road
-   line inside lands ~14% above the stage bottom. */
+/* Minimal bottom strip: Ahmedabad landmark outlines rooted on the road
+   line, all one line style. Stretched full-width
+   (preserveAspectRatio="none" in the SVG) so the road always runs edge to
+   edge; 4% wider so the ±1.5% parallax never exposes an edge. The strip
+   top stays at 64% of the stage so the text block above it can never reach
+   the landmark tops; the road line inside lands ~14% above the bottom. */
 .place-art {
   position: absolute;
   left: -2%;
